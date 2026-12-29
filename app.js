@@ -178,21 +178,50 @@ async function bloomSearch(query){
  const clean=String(query||"").trim();
  if(!clean)return;
  const status=$("food-search-status"),results=$("food-search-results"),button=$("food-search-form").querySelector("button");
- status.textContent="Searching the food database…";
- results.innerHTML='<div class="food-search-loading"><span class="loading-dot"></span><span>Finding matching foods…</span></div>';
+ status.textContent="Searching more foods and products…";
+ results.innerHTML='<div class="food-search-loading"><span class="loading-dot"></span><span>Checking the food database…</span></div>';
  if(button){button.disabled=true;button.textContent="Searching…";}
  try{
-  const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(clean)+"&search_simple=1&action=process&json=1&page_size=40&lc=en&fields=product_name,brands,nutriments,code,lang,languages_tags";
-  const response=await fetch(url,{headers:{"Accept":"application/json"}});
-  if(!response.ok)throw new Error("The food database is temporarily unavailable. Please try again.");
-  const data=await response.json(),words=clean.toLowerCase().split(/\\s+/).filter(Boolean);
-  let products=(data.products||[]).filter(p=>p.product_name&&p.nutriments&&p.nutriments["energy-kcal_100g"]!==undefined&&p.nutriments.proteins_100g!==undefined&&p.nutriments.carbohydrates_100g!==undefined&&p.nutriments.fat_100g!==undefined);
-  const score=p=>{const name=(p.product_name||"").toLowerCase(),brand=(p.brands||"").toLowerCase();return words.reduce((s,w)=>s+(name.includes(w)?3:brand.includes(w)?1:0),0);};
-  products=products.filter(p=>score(p)>0).sort((a,b)=>score(b)-score(a)).slice(0,15);
+  const fields="product_name,generic_name,brands,nutriments,code,lang,languages_tags,countries_tags,quantity,serving_size,complete,completeness,scans_n,unique_scans_n,last_modified_t";
+  const tokens=clean.toLowerCase().split(/\s+/).filter(Boolean);
+  const queries=[clean];
+  if(tokens.length>1){
+   tokens.sort((a,b)=>b.length-a.length);
+   tokens.slice(0,2).forEach(t=>{if(!queries.some(q=>q.toLowerCase()===t))queries.push(t);});
+  }
+  const all=new Map();
+  async function fetchPage(term,page){
+   const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(term)+"&search_simple=1&action=process&json=1&page_size=100&page="+page+"&lc=en&fields="+fields;
+   const response=await fetch(url,{headers:{"Accept":"application/json"}});
+   if(!response.ok)throw new Error("The food database is temporarily unavailable. Please try again.");
+   const data=await response.json();
+   (data.products||[]).forEach(p=>{const key=p.code||((p.product_name||"")+"|"+(p.brands||""));if(key&&!all.has(key))all.set(key,p);});
+   return data;
+  }
+  for(const term of queries){
+   const first=await fetchPage(term,1);
+   const completeCount=Array.from(all.values()).filter(p=>{
+    const n=p.nutriments||{};
+    return p.product_name&&(n["energy-kcal_100g"]!==undefined||n["energy-kj_100g"]!==undefined)&&["proteins_100g","carbohydrates_100g","fat_100g"].every(k=>n[k]!==undefined&&n[k]!==null&&n[k]!=="");
+   }).length;
+   if(first.count>100&&completeCount<25)await fetchPage(term,2);
+   if(completeCount>=45)break;
+  }
+  const words=clean.toLowerCase().split(/\s+/).filter(Boolean);
+  const hasValue=(v)=>v!==undefined&&v!==null&&v!==""&&Number.isFinite(Number(v));
+  const products=Array.from(all.values()).map(p=>{
+   const n=p.nutriments||{},name=(p.product_name||"").toLowerCase(),generic=(p.generic_name||"").toLowerCase(),brand=(p.brands||"").toLowerCase();
+   const score=words.reduce((sum,w)=>sum+(name.includes(w)?5:generic.includes(w)?4:brand.includes(w)?1:0),0);
+   const complete=hasValue(n["energy-kcal_100g"]??(hasValue(n["energy-kj_100g"])?Number(n["energy-kj_100g"])/4.184:undefined))&&["proteins_100g","carbohydrates_100g","fat_100g"].every(k=>hasValue(n[k]));
+   const uk=(p.countries_tags||[]).some(x=>/united-kingdom|en:gb|en:uk/.test(x));
+   return {p,score,complete,uk};
+  }).filter(x=>x.score>0&&x.complete)
+    .sort((a,b)=>b.score-a.score||Number(b.uk)-Number(a.uk)||Number(b.p.completeness||0)-Number(a.p.completeness||0)||Number(b.p.unique_scans_n||b.p.scans_n||0)-Number(a.p.unique_scans_n||a.p.scans_n||0))
+    .slice(0,30).map(x=>x.p);
   window.bloomSearchResults=products.map(p=>({name:p.product_name+(p.brands?" · "+p.brands:""),...bloomProductNutrients(p)}));
-  if(!products.length){status.textContent="No matching foods found. Try a shorter search, a brand name, or add it manually.";results.innerHTML='<div class="food-empty"><b>No matches just yet</b><span>Try “chicken”, “Greek yoghurt” or scan the product barcode.</span></div>';return;}
-  status.textContent=products.length+" matching "+(products.length===1?"food":"foods")+" found · values shown per 100g. Choose one to set your portion.";
-  results.innerHTML=products.map((p,i)=>{const n=bloomProductNutrients(p);return '<button type="button" class="food-result" data-food-index="'+i+'"><span class="food-result-main"><b>'+esc(p.product_name)+'</b><small>'+esc(p.brands||"Food product")+'</small><em>Protein '+bloomFmt(n.protein)+'g · Carbs '+bloomFmt(n.carbs)+'g · Fat '+bloomFmt(n.fats)+'g</em></span><strong>'+Math.round(n.calories)+'<small>kcal / 100g</small><span class="food-result-arrow">›</span></strong></button>';}).join("");
+  if(!products.length){status.textContent="No foods with complete calorie and macro data matched that search. Try a shorter name, search a brand, scan the barcode or enter the label values manually.";results.innerHTML='<div class="food-empty"><b>No complete matches just yet</b><span>Try a simpler search such as “chicken”, “rice”, “yogurt” or a supermarket brand.</span></div>';return;}
+  status.textContent=products.length+" foods found · showing entries with calories, protein, carbs and fat per 100g. Packaged-food values can vary by product.";
+  results.innerHTML=products.map((p,i)=>{const n=bloomProductNutrients(p);return '<button type="button" class="food-result" data-food-index="'+i+'"><span class="food-result-main"><b>'+esc(p.product_name)+'</b><small>'+esc(p.brands||p.generic_name||"Food database entry")+'</small><em>Protein '+bloomFmt(n.protein)+'g · Carbs '+bloomFmt(n.carbs)+'g · Fat '+bloomFmt(n.fats)+'g</em></span><strong>'+Math.round(n.calories)+'<small>kcal / 100g</small><span class="food-result-arrow">›</span></strong></button>';}).join("");
  }catch(e){status.textContent=e.message+" You can still enter the food manually.";results.innerHTML='<div class="food-empty"><b>Search could not load</b><span>Check your connection or use manual food entry.</span></div>';}
  finally{if(button){button.disabled=false;button.textContent="Search foods";}}
 }
