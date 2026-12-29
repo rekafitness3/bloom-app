@@ -42,3 +42,42 @@
 :root[data-theme="midnight"] .theme-choice[data-theme="midnight"] .swatches i:nth-child(3){background:#e7d5bd}
 :root[data-theme="midnight"] .mark{background:#514139;color:#e7d5bd}
 :root[data-theme="midnight"] .avatar{background:#514139;color:#e7d5bd}
+
+
+/* Midnight Cocoa refinements: replace the pink sidebar with a warm beige. */
+:root[data-theme="midnight"] .sidebar{
+  background:#cbb99f;
+  border-right-color:#b9a58d;
+}
+:root[data-theme="midnight"] .sidebar .brand,
+:root[data-theme="midnight"] .sidebar .nav,
+:root[data-theme="midnight"] .sidebar .logout{
+  color:#514236;
+}
+:root[data-theme="midnight"] .sidebar .nav.active,
+:root[data-theme="midnight"] .sidebar .nav:hover{
+  background:#eee4d4;
+  color:#49392f;
+}
+:root[data-theme="midnight"] .sidebar .mark.small{
+  background:#eee4d4;
+  color:#594638;
+}
+:root[data-theme="midnight"] .sidebar .nav{
+  border-color:transparent;
+}
+:root[data-theme="midnight"] .sidebar{
+  box-shadow:inset -1px 0 #b9a58d;
+}
+:root[data-theme="midnight"]{
+  --cream:#3b302a;
+  --blush:#5b493d;
+  --pink:#d2bea0;
+  --brown:#e3d2b8;
+  --ink:#f3e9dc;
+  --muted:#c6b5a2;
+  --line:#655448;
+  --white:#493a31;
+  --shadow:0 12px 35px #00000025;
+}
+:root[data-theme="midnight"] .welcome{background:linear-gradient(125deg,#5b493d,#493a31 75%)}
