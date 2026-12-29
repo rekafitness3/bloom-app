@@ -174,8 +174,20 @@ async function loadMeals(){
  const water=Number(user.user_metadata?.bloom_water?.[date]||0);$("water-total").textContent=(water/1000).toFixed(2)+" L";$("water-progress").style.width=Math.min(100,water/2000*100)+"%";
 }
 function bloomUpdatePortion(){if(!bloomSelectedFood)return;const v=bloomPortion(bloomSelectedFood,Math.max(1,Number($("portion-grams").value)||100));$("portion-nutrition").innerHTML=[["kcal",Math.round(v.calories)],["protein",bloomFmt(v.protein)+"g"],["carbs",bloomFmt(v.carbs)+"g"],["fat",bloomFmt(v.fats)+"g"],].map(x=>'<div><b>'+x[1]+'</b><small>'+x[0]+'</small></div>').join("");}
+const BLOOM_GENERIC_FOODS = [
+ {name:"Chicken breast, raw, skinless",brand:"Generic food · raw",calories:106,protein:24,carbs:0,fats:1.2,fibre:0,terms:["chicken","breast","raw"]},
+ {name:"Chicken breast, grilled, skinless",brand:"Generic food · cooked",calories:165,protein:31,carbs:0,fats:3.6,fibre:0,terms:["chicken","breast","grilled","cooked"]},
+ {name:"Chicken breast, roasted, skinless",brand:"Generic food · cooked",calories:165,protein:31,carbs:0,fats:3.6,fibre:0,terms:["chicken","breast","roasted","cooked"]},
+ {name:"Chicken thigh, raw, skinless",brand:"Generic food · raw",calories:121,protein:19.7,carbs:0,fats:4.1,fibre:0,terms:["chicken","thigh","raw"]},
+ {name:"Egg, whole, raw",brand:"Generic food",calories:143,protein:12.6,carbs:0.7,fats:9.5,fibre:0,terms:["egg","whole"]},
+ {name:"Oats, dry",brand:"Generic food",calories:372,protein:13.5,carbs:58.7,fats:7,fibre:9.1,terms:["oats","porridge"]},
+ {name:"Banana, raw",brand:"Generic food",calories:89,protein:1.1,carbs:22.8,fats:0.3,fibre:2.6,terms:["banana"]},
+ {name:"White rice, cooked",brand:"Generic food · cooked",calories:130,protein:2.7,carbs:28.2,fats:0.3,fibre:0.4,terms:["rice","white","cooked"]},
+ {name:"Broccoli, boiled",brand:"Generic food · cooked",calories:35,protein:2.4,carbs:7.2,fats:0.4,fibre:3.3,terms:["broccoli","boiled"]},
+ {name:"Potato, baked, flesh and skin",brand:"Generic food · cooked",calories:93,protein:2.5,carbs:21.2,fats:0.1,fibre:2.2,terms:["potato","baked"]}
+];
 async function bloomSearch(query){
- const clean=String(query||"").trim().replace(/\s+/g," ");
+ const clean=String(query||"").trim().replace(/\\s+/g," ");
  if(!clean)return;
  const status=$("food-search-status"),results=$("food-search-results"),button=$("food-search-form").querySelector("button");
  status.textContent="Finding foods that match your search…";
@@ -183,12 +195,13 @@ async function bloomSearch(query){
  if(button){button.disabled=true;button.textContent="Searching…";}
  try{
   const fields="product_name,generic_name,brands,nutriments,code,lang,languages_tags,countries_tags,quantity,serving_size,complete,completeness,unique_scans_n,scans_n,last_modified_t";
-  const requestedAldi=/\baldi\b/i.test(clean);
-  const searchText=clean.replace(/\baldi\b/ig,"").trim()||clean;
-  const words=searchText.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9]+/).filter(Boolean);
+  const requestedAldi=/\\baldi\\b/i.test(clean);
+  const searchText=clean.replace(/\\baldi\\b/ig,"").trim()||clean;
+  const normal=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+  const words=normal(searchText).split(/[^a-z0-9]+/).filter(Boolean);
   const allProducts=[];
   for(let page=1;page<=3;page++){
-   const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(searchText)+"&search_simple=1&action=process&json=1&page_size=100&page="+page+"&lc=en&fields="+fields;
+   const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(requestedAldi?clean:searchText)+"&search_simple=1&action=process&json=1&page_size=100&page="+page+"&lc=en&fields="+fields;
    const response=await fetch(url,{headers:{"Accept":"application/json"}});
    if(!response.ok)throw new Error("The food database is temporarily unavailable. Please try again.");
    const data=await response.json();
@@ -196,30 +209,44 @@ async function bloomSearch(query){
    if(!(data.products||[]).length||allProducts.length>=Number(data.count||0))break;
   }
   const hasValue=v=>v!==undefined&&v!==null&&v!==""&&Number.isFinite(Number(v));
-  const products=allProducts.map(p=>{
-   const n=p.nutriments||{},name=(p.product_name||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),generic=(p.generic_name||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),brand=(p.brands||"").toLowerCase();
+  const productResults=allProducts.map(p=>{
+   const n=p.nutriments||{},name=normal(p.product_name),generic=normal(p.generic_name),brand=normal(p.brands);
    const searchable=(name+" "+generic).replace(/[^a-z0-9]+/g," ");
-   const matched=words.filter(w=>searchable.split(/\s+/).some(part=>part===w||part.startsWith(w))).length;
+   const parts=searchable.split(/\\s+/);
+   const matched=words.filter(w=>parts.some(part=>part===w||part.startsWith(w))).length;
    const allWordsMatch=matched===words.length&&(!requestedAldi||brand.includes("aldi"));
-   const complete=hasValue(n["energy-kcal_100g"]??(hasValue(n["energy-kj_100g"])?Number(n["energy-kj_100g"])/4.184:undefined))&&["proteins_100g","carbohydrates_100g","fat_100g"].every(k=>hasValue(n[k]));
+   const calories=n["energy-kcal_100g"]??(hasValue(n["energy-kj_100g"])?Number(n["energy-kj_100g"])/4.184:undefined);
+   const complete=hasValue(calories)&&["proteins_100g","carbohydrates_100g","fat_100g"].every(k=>hasValue(n[k]));
    const uk=(p.countries_tags||[]).some(x=>/united-kingdom|en:gb|en:uk/.test(x));
    const english=(p.lang==="en"||(p.languages_tags||[]).includes("en:english")||(p.languages_tags||[]).includes("en"));
-   const phrase=name.includes(searchText.toLowerCase());
-   const score=(phrase?100:0)+(name.startsWith(searchText.toLowerCase())?30:0)+matched*10+(generic.includes(searchText.toLowerCase())?8:0)+(requestedAldi&&brand.includes("aldi")?60:0)+(brand.includes("aldi")?3:0)+(uk?4:0)+(english?2:0)+Number(p.completeness||0);
+   const phrase=name.includes(normal(searchText));
+   const score=(phrase?100:0)+(name.startsWith(normal(searchText))?30:0)+matched*10+(generic.includes(normal(searchText))?8:0)+(requestedAldi&&brand.includes("aldi")?60:0)+(uk?4:0)+(english?2:0)+Number(p.completeness||0);
    return {p,score,complete,allWordsMatch};
   }).filter(x=>x.complete&&x.allWordsMatch&&x.p.product_name)
    .sort((a,b)=>b.score-a.score||Number(b.p.unique_scans_n||b.p.scans_n||0)-Number(a.p.unique_scans_n||a.p.scans_n||0))
-   .slice(0,30).map(x=>x.p);
-  window.bloomSearchResults=products.map(p=>({name:p.product_name+(p.brands?" · "+p.brands:""),...bloomProductNutrients(p)}));
-  if(!products.length){
+   .slice(0,30).map(x=>{const n=bloomProductNutrients(x.p);return {name:x.p.product_name,brand:x.p.brands||"Branded product",...n};});
+  const genericResults=requestedAldi?[]:BLOOM_GENERIC_FOODS.filter(food=>{
+   const hay=normal(food.name+" "+food.terms.join(" "));
+   return words.length&&words.every(w=>hay.split(/[^a-z0-9]+/).some(part=>part===w||part.startsWith(w)));
+  }).map(({name,brand,calories,protein,carbs,fats,fibre})=>({name,brand,calories,protein,carbs,fats,fibre}));
+  const combined=[...genericResults,...productResults];
+  const seen=new Set();
+  const unique=combined.filter(x=>{const k=normal(x.name+" "+x.brand);if(seen.has(k))return false;seen.add(k);return true;}).slice(0,40);
+  window.bloomSearchResults=unique;
+  if(!unique.length){
    status.textContent="No close matches found for “"+clean+"”. Try a shorter food name, or enter the values from the packaging.";
-   results.innerHTML='<div class="food-empty"><b>No close matches found</b><span>Try “toast”, “wholemeal toast”, “chicken”, “chicken breast”, or “Aldi chicken”. We filter out loosely related products.</span></div>';
+   results.innerHTML='<div class="food-empty"><b>No close matches found</b><span>Try a shorter search, or enter the values from the packaging. Generic ingredient options are being expanded.</span></div>';
    return;
   }
-  status.textContent=products.length+" close matches · searching up to 300 entries. Add “Aldi” to your search to focus on Aldi products.";
-  results.innerHTML=products.map((p,i)=>{const n=bloomProductNutrients(p);return '<button type="button" class="food-result" data-food-index="'+i+'"><span class="food-result-main"><b>'+esc(p.product_name)+'</b><small>'+esc(p.brands||p.generic_name||"Food database entry")+'</small><em>Protein '+bloomFmt(n.protein)+'g · Carbs '+bloomFmt(n.carbs)+'g · Fat '+bloomFmt(n.fats)+'g</em></span><strong>'+Math.round(n.calories)+'<small>kcal / 100g</small><span class="food-result-arrow">›</span></strong></button>';}).join("");
- }catch(e){status.textContent=e.message+" You can still enter the food manually.";results.innerHTML='<div class="food-empty"><b>Search could not load</b><span>Check your connection or use manual food entry.</span></div>';}
- finally{if(button){button.disabled=false;button.textContent="Search foods";}}
+  status.textContent=unique.length+" matching options · generic ingredients and branded products. Values are per 100g; check packaging for branded foods.";
+  results.innerHTML=unique.map((food,i)=>'<button type="button" class="food-result" data-food-index="'+i+'"><span class="food-result-main"><b>'+esc(food.name)+'</b><small>'+esc(food.brand)+'</small><em>Protein '+bloomFmt(food.protein)+'g · Carbs '+bloomFmt(food.carbs)+'g · Fat '+bloomFmt(food.fats)+'g</em></span><strong>'+Math.round(food.calories)+'<small>kcal / 100g</small><span class="food-result-arrow">›</span></strong></button>').join("");
+ }catch(e){
+  const normal=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+  const words=normal(clean.replace(/\\baldi\\b/ig,"")).split(/[^a-z0-9]+/).filter(Boolean);
+  const fallback=BLOOM_GENERIC_FOODS.filter(food=>words.length&&words.every(w=>normal(food.name+" "+food.terms.join(" ")).split(/[^a-z0-9]+/).some(part=>part===w||part.startsWith(w)))).map(({name,brand,calories,protein,carbs,fats,fibre})=>({name,brand,calories,protein,carbs,fats,fibre}));
+  if(fallback.length){window.bloomSearchResults=fallback;status.textContent="Showing generic food matches while branded search is unavailable. Values are per 100g.";results.innerHTML=fallback.map((food,i)=>'<button type="button" class="food-result" data-food-index="'+i+'"><span class="food-result-main"><b>'+esc(food.name)+'</b><small>'+esc(food.brand)+'</small><em>Protein '+bloomFmt(food.protein)+'g · Carbs '+bloomFmt(food.carbs)+'g · Fat '+bloomFmt(food.fats)+'g</em></span><strong>'+Math.round(food.calories)+'<small>kcal / 100g</small><span class="food-result-arrow">›</span></strong></button>').join("");}
+  else{status.textContent=e.message+" You can still enter the food manually.";results.innerHTML='<div class="food-empty"><b>Search could not load</b><span>Check your connection or use manual food entry.</span></div>';}
+ }finally{if(button){button.disabled=false;button.textContent="Search foods";}}
 }
 async function bloomLookupBarcode(code){
  $("food-search-status").textContent="Looking up barcode…";
