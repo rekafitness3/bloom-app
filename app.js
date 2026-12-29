@@ -115,12 +115,25 @@ async function bloomLookupBarcode(code){
  try{const response=await fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json?fields=product_name,brands,nutriments,lang,languages_tags");if(!response.ok)throw new Error("Barcode lookup failed.");const data=await response.json(),p=data.product;if(data.status!==1||!p||!p.product_name||!p.nutriments)throw new Error("No nutrition data found for that barcode.");bloomSelectedFood={name:p.product_name+(p.brands?" · "+p.brands:""),...bloomProductNutrients(p)};$("selected-food-name").textContent=bloomSelectedFood.name;$("portion-grams").value=100;$("portion-panel").classList.remove("hidden");bloomUpdatePortion();$("food-search-results").innerHTML="";$("food-search-status").textContent="Product found. Enter the amount you ate.";}catch(e){$("food-search-status").textContent=e.message+" Try searching by food name instead.";}
 }
 let bloomScannerStream=null,bloomScannerTimer=null;
+let bloomZxingReader=null,bloomZxingControls=null;
 async function bloomStartScanner(){
- const video=$("barcode-video"),status=$("barcode-status");
- if(!("BarcodeDetector" in window)){status.textContent="Live scanning is not supported by this browser. Enter the barcode number below instead.";return;}
- try{const detector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]});bloomScannerStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});video.srcObject=bloomScannerStream;await video.play();$("barcode-camera").classList.remove("hidden");status.textContent="Point your camera at the product barcode.";const scan=async()=>{if(!bloomScannerStream)return;try{const codes=await detector.detect(video);if(codes.length){const code=codes[0].rawValue;bloomStopScanner();$("barcode-input").value=code;bloomLookupBarcode(code);return;}}catch(e){}bloomScannerTimer=setTimeout(scan,350);};scan();}catch(e){status.textContent="Camera permission is needed to scan. You can enter the barcode number below.";}
+ const video=$("barcode-video"),status=$("barcode-status");$("barcode-camera").classList.remove("hidden");
+ try{
+  if("BarcodeDetector" in window){
+   const detector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]});
+   bloomScannerStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});video.srcObject=bloomScannerStream;await video.play();status.textContent="Point your camera at the product barcode.";
+   const scan=async()=>{if(!bloomScannerStream)return;try{const codes=await detector.detect(video);if(codes.length){const code=codes[0].rawValue;bloomStopScanner();$("barcode-input").value=code;bloomLookupBarcode(code);return;}}catch(e){}bloomScannerTimer=setTimeout(scan,350);};scan();return;
+  }
+  if(window.ZXing?.BrowserMultiFormatReader){
+   bloomZxingReader=new ZXing.BrowserMultiFormatReader();
+   status.textContent="Allow camera access, then point it at the product barcode.";
+   bloomZxingControls=await bloomZxingReader.decodeFromVideoDevice(undefined,video,(result,error)=>{if(result){const code=result.getText();bloomStopScanner();$("barcode-input").value=code;bloomLookupBarcode(code);}});
+   return;
+  }
+  status.textContent="Live scanning is not available in this browser. Enter the barcode number below instead.";
+ }catch(e){status.textContent="Camera permission is needed to scan. Check your browser's camera permission, or enter the barcode number below.";}
 }
-function bloomStopScanner(){if(bloomScannerTimer)clearTimeout(bloomScannerTimer);if(bloomScannerStream)bloomScannerStream.getTracks().forEach(t=>t.stop());bloomScannerStream=null;const v=$("barcode-video");if(v)v.srcObject=null;}
+function bloomStopScanner(){if(bloomScannerTimer)clearTimeout(bloomScannerTimer);if(bloomScannerStream)bloomScannerStream.getTracks().forEach(t=>t.stop());bloomScannerStream=null;if(bloomZxingControls){bloomZxingControls.stop();bloomZxingControls=null;}if(bloomZxingReader){bloomZxingReader.reset();bloomZxingReader=null;}const v=$("barcode-video");if(v)v.srcObject=null;}
 async function bloomUpdateMealPortion(id){
  const input=document.querySelector('[data-edit-grams="'+id+'"]'),saved={...(user.user_metadata?.bloom_meal_nutrition||{})},p=saved[id],grams=Math.max(1,Number(input?.value)||1);if(!p)return toast("This food does not have saved portion data.");
  const v=bloomPortion(p,grams),update={calories:Math.round(v.calories),protein:v.protein,carbs:v.carbs,fats:v.fats,fibre:v.fibre,name:p.name+" · "+bloomFmt(grams)+"g"};
