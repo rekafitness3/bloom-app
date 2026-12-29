@@ -370,7 +370,7 @@ async function bloomLoadWorkoutPlans(){
  const host=$("workout-plan-list");if(!host)return;
  host.innerHTML=plans.length?plans.map(p=>'<div class="entry"><div><b>'+esc(p.name)+'</b><small>'+esc(p.type)+'</small><small>'+esc(p.exercises).replace(/\n/g," · ")+'</small></div><div class="plan-actions"><button type="button" class="text-button" data-start-plan="'+p.id+'">Log today</button><button type="button" class="text-button" data-delete-workout-plan="'+p.id+'">Delete</button></div></div>').join(""):'<p>No saved workouts yet. Create your first reusable plan.</p>';
 }
-async function bind(page){
+bind = async function(page){
  bloomOriginalBind(page);
  if(page==="calendar"){
   $("calendar-prev").addEventListener("click",()=>{bloomCalendarMonth=new Date(bloomCalendarMonth.getFullYear(),bloomCalendarMonth.getMonth()-1,1);bloomLoadCalendar()});
@@ -398,11 +398,10 @@ async function bind(page){
   $("workout-plan-form").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,rows=bloomMeta("bloom_workout_plans",[])||[];rows.push({id:bloomNewId(),name:f.elements.namedItem("name").value.trim(),type:f.elements.namedItem("type").value,exercises:f.elements.namedItem("exercises").value.trim()});if(await bloomSaveMeta("bloom_workout_plans",rows)){toast("Workout plan saved");bloomLoadWorkoutPlans()}});
   $("workout-plan-list").addEventListener("click",async e=>{const start=e.target.closest("[data-start-plan]"),del=e.target.closest("[data-delete-workout-plan]");let rows=bloomMeta("bloom_workout_plans",[])||[];if(del){rows=rows.filter(x=>x.id!==del.dataset.deleteWorkoutPlan);if(await bloomSaveMeta("bloom_workout_plans",rows)){toast("Plan deleted");bloomLoadWorkoutPlans()}return;}if(start){const p=rows.find(x=>x.id===start.dataset.startPlan);if(!p)return;const r=await db.from("workouts").insert({user_id:user.id,workout_date:today(),workout_type:p.type,duration_minutes:0,notes:p.name+"\n"+p.exercises});if(r.error)return toast(r.error.message);toast("Workout added to your diary");loadWorkouts()}});
  }
-}
+};
 const bloomBaseShow=show;
-function show(page){
+show = function(page){
  bloomBaseShow(page);
  const titles={calendar:"Your calendar.",measurements:"Your measurements.",mealplan:"Plan your meals.",reports:"Your reports."};
  if(titles[page])$("page-title").textContent=titles[page];
- if(page==="calendar"||page==="measurements"||page==="mealplan"||page==="reports"||page==="workouts")bind(page);
-}
+};
