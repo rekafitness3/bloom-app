@@ -260,3 +260,21 @@ html[data-theme="midnight"] .portion-edit input,html[data-theme="midnight"] .bar
 .photo-tracker .form input[type="file"]{background:var(--white);color:var(--ink)}
 :root[data-theme="midnight"] .photo-tracker .form input[type="file"]{background:#fff;color:#554236}
 @media(max-width:520px){.photo-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Dashboard calorie and macro progress circle */
+.dashboard-nutrition-card{overflow:hidden}
+.dashboard-macro-layout{display:flex;align-items:center;gap:clamp(22px,5vw,52px);padding:18px 4px 6px}
+.macro-donut{width:clamp(190px,25vw,238px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;position:relative;background:conic-gradient(#e8e2dc 0 100%);box-shadow:inset 0 0 0 1px var(--line)}
+.macro-donut:before{content:"";position:absolute;inset:15px;border-radius:50%;background:var(--card);box-shadow:0 0 0 1px var(--line)}
+.macro-donut-centre{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px}
+.macro-donut-centre strong{font-size:clamp(27px,4vw,36px);line-height:1.1;font-weight:750;font-variant-numeric:tabular-nums}
+.macro-donut-centre span{font-size:12px;color:var(--muted);margin-top:4px}
+.macro-donut-centre small{font-size:11px;color:var(--muted);margin-top:8px;max-width:145px}
+.dashboard-macro-legend{flex:1;min-width:0;display:grid;gap:15px}
+.dashboard-macro-legend>div{display:grid;grid-template-columns:12px 1fr auto;align-items:center;gap:10px;font-size:14px}
+.dashboard-macro-legend b{font-variant-numeric:tabular-nums}
+.macro-dot{width:11px;height:11px;border-radius:50%;display:block}
+.macro-dot.protein{background:#D98D9C}.macro-dot.carbs{background:#D9B66F}.macro-dot.fats{background:#83A98F}
+.dashboard-macro-legend p{font-size:12px;color:var(--muted);margin:2px 0 0}
+@media(max-width:560px){.dashboard-macro-layout{gap:16px}.macro-donut{width:160px}.macro-donut:before{inset:12px}.macro-donut-centre strong{font-size:25px}.dashboard-macro-legend{gap:12px}.dashboard-macro-legend>div{font-size:12px;gap:7px}}
