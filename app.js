@@ -77,6 +77,16 @@ templates.nutrition = `
     <div id="macro-summary" class="nutrition-macros"></div>
   </article>
   <article class="card">
+    <p class="eyebrow">HYDRATION</p><h2>Water tracker</h2>
+    <div class="metric" id="water-total">0.00 L</div>
+    <p>Log your water throughout the day.</p>
+    <div class="week-track"><i id="water-progress" style="width:0%"></i></div>
+    <form id="water-add-form" class="form">
+      <label>Add water (ml)<input name="water_ml" type="number" min="1" step="50" placeholder="e.g. 250" required></label>
+      <button class="primary">Add water</button>
+    </form>
+  </article>
+  <article class="card">
     <p class="eyebrow">YOUR TARGETS</p><h2>Daily goals</h2>
     <form id="nutrition-goals-form" class="form">
       <label>Calories (kcal)<input name="calories" type="number" min="0" required></label>
@@ -126,13 +136,10 @@ const bloomNutrients = ["calories","protein","carbs","fats","fibre"];
 function bloomNutritionGoals(){return Object.assign({calories:0,protein:0,carbs:0,fats:0,fibre:0},user?.user_metadata?.nutrition_goals||{});}
 async function loadMeals(){
   const date=today();
-  const [mr,fr]=await Promise.all([
-    db.from("meals").select("*").eq("meal_date",date).order("created_at"),
-    db.from("foods").select("*").order("name")
-  ]);
-  if(mr.error)return toast(mr.error.message);
-  if(fr.error)return toast(fr.error.message);
-  const meals=mr.data||[]; bloomFoodCache=fr.data||[];
+  const {data:mealsData,error}=await db.from("meals").select("*").eq("meal_date",date).order("created_at");
+  if(error)return toast(error.message);
+  const meals=mealsData||[];
+  bloomFoodCache=Array.isArray(user.user_metadata?.bloom_saved_foods)?user.user_metadata.bloom_saved_foods:[];
   bloomNutritionTotals={calories:0,protein:0,carbs:0,fats:0,fibre:0};
   meals.forEach(m=>bloomNutrients.forEach(k=>bloomNutritionTotals[k]+=Number(m[k]||0)));
   const goals=bloomNutritionGoals();
@@ -140,40 +147,51 @@ async function loadMeals(){
   $("cal-total").textContent=Math.round(bloomNutritionTotals.calories).toLocaleString()+" kcal";
   const remaining=Number(goals.calories)-bloomNutritionTotals.calories;
   $("cal-remaining").textContent=Number(goals.calories)>0?(remaining>=0?remaining.toLocaleString()+" kcal remaining of "+Number(goals.calories).toLocaleString():Math.abs(remaining).toLocaleString()+" kcal over your goal"):"Add your own calorie goal below to track your daily progress.";
-  $("cal-progress").style.width=Math.min(100,goals.calories?bloomNutritionTotals.calories/goals.calories*100:0)+"%";
-  $("macro-summary").innerHTML=[["Protein","protein"],["Carbs","carbs"],["Fat","fats"],["Fibre","fibre"]].map(([label,key])=>'<div class="macro-item"><b>'+Math.round(bloomNutritionTotals[key]*10)/10+'g</b><span>'+label+' / '+(Number(goals[key])>0?Number(goals[key])+'g goal':'goal not set')+'</span><div class="week-track"><i style="width:'+Math.min(100,goals[key]>0?bloomNutritionTotals[key]/goals[key]*100:0)+'%"></i></div></div>').join("");
+  $("cal-progress").style.width=Math.min(100,goals.calories>0?bloomNutritionTotals.calories/goals.calories*100:0)+"%";
+  $("macro-summary").innerHTML=[["Protein","protein"],["Carbs","carbs"],["Fat","fats"],["Fibre","fibre"]].map(([label,key])=>'<div class="macro-item"><b>'+Math.round(bloomNutritionTotals[key]*10)/10+'g</b><span>'+label+' / '+(Number(goals[key])>0?Number(goals[key])+"g goal":"goal not set")+'</span><div class="week-track"><i style="width:'+Math.min(100,goals[key]>0?bloomNutritionTotals[key]/goals[key]*100:0)+'%"></i></div></div>').join("");
   $("meal-list").innerHTML=meals.map(m=>'<div class="entry"><span><b>'+esc(m.meal_type)+'</b><br>'+esc(m.name)+'<br><small>'+Math.round(Number(m.protein||0))+'g protein · '+Math.round(Number(m.carbs||0))+'g carbs · '+Math.round(Number(m.fats||0))+'g fat</small></span><b>'+Number(m.calories||0).toLocaleString()+' kcal</b></div>').join("")||"<p>No food logged today yet. Add your first meal above.</p>";
-  $("saved-food-list").innerHTML=bloomFoodCache.map(f=>'<div class="entry"><span><b>'+esc(f.name)+'</b><br><small>'+Number(f.calories||0)+' kcal · '+Number(f.protein||0)+'g protein · '+Number(f.carbs||0)+'g carbs · '+Number(f.fats||0)+'g fat</small></span><button type="button" class="secondary saved-food-add" data-food-id="'+esc(f.id)+'">Add to diary</button></div>').join("")||"<p>Your saved foods will appear here.</p>";
-  const form=$("nutrition-goals-form"), current=bloomNutritionGoals();
-  if(form) bloomNutrients.forEach(k=>{form.elements[k].value=current[k]||""});
+  $("saved-food-list").innerHTML=bloomFoodCache.map((f,i)=>'<div class="entry"><span><b>'+esc(f.name)+'</b><br><small>'+Number(f.calories||0)+' kcal · '+Number(f.protein||0)+'g protein · '+Number(f.carbs||0)+'g carbs · '+Number(f.fats||0)+'g fat</small></span><button type="button" class="secondary saved-food-add" data-food-id="'+i+'">Add to diary</button></div>').join("")||"<p>Your saved foods will appear here.</p>";
+  const form=$("nutrition-goals-form"),current=bloomNutritionGoals();
+  if(form)bloomNutrients.forEach(k=>{form.elements.namedItem(k).value=current[k]||""});
+  const water=Number(user.user_metadata?.bloom_water?.[date]||0);
+  if($("water-total"))$("water-total").textContent=(water/1000).toFixed(2)+" L";
+  if($("water-progress"))$("water-progress").style.width=Math.min(100,water/2000*100)+"%";
 }
 function bind(page){
   if(page!=="nutrition"){
-    const forms={habits:["habit-form",async f=>db.from("habits").insert({user_id:user.id,name:f.name.value.trim(),icon:f.icon.value.trim()})],workouts:["workout-form",async f=>db.from("workouts").insert({user_id:user.id,workout_date:today(),workout_type:f.type.value,duration_minutes:Number(f.duration.value)||0,notes:f.notes.value})],journal:["journal-form",async f=>db.from("journal_entries").insert({user_id:user.id,entry_date:today(),title:f.title.value,content:f.content.value})]};
+    const forms={habits:["habit-form",async f=>db.from("habits").insert({user_id:user.id,name:f.elements.namedItem("name").value.trim(),icon:f.elements.namedItem("icon").value.trim()})],workouts:["workout-form",async f=>db.from("workouts").insert({user_id:user.id,workout_date:today(),workout_type:f.elements.namedItem("type").value,duration_minutes:Number(f.elements.namedItem("duration").value)||0,notes:f.elements.namedItem("notes").value})],journal:["journal-form",async f=>db.from("journal_entries").insert({user_id:user.id,entry_date:today(),title:f.elements.namedItem("title").value,content:f.elements.namedItem("content").value})]};
     if(!forms[page])return;const [id,save]=forms[page];
     $(id).addEventListener("submit",async e=>{e.preventDefault();const result=await save(e.currentTarget);if(result.error)return toast(result.error.message);toast("Saved to your BLOOM space");show(page)});
     return;
   }
   $("nutrition-goals-form").addEventListener("submit",async e=>{
-    e.preventDefault();const f=e.currentTarget;
-    const goals={};bloomNutrients.forEach(k=>goals[k]=Number(f.elements[k].value)||0);
+    e.preventDefault();const f=e.currentTarget,goals={};
+    bloomNutrients.forEach(k=>goals[k]=Number(f.elements.namedItem(k).value)||0);
     const {data,error}=await db.auth.updateUser({data:{nutrition_goals:goals}});
     if(error)return toast(error.message);user=data.user;toast("Daily nutrition goals saved");loadMeals();
   });
   $("meal-form").addEventListener("submit",async e=>{
     e.preventDefault();const f=e.currentTarget;
-    const result=await db.from("meals").insert({user_id:user.id,meal_date:today(),name:f.name.value.trim(),meal_type:f.type.value,calories:Number(f.calories.value)||0,protein:Number(f.protein.value)||0,carbs:Number(f.carbs.value)||0,fats:Number(f.fats.value)||0,fibre:Number(f.fibre.value)||0});
+    const result=await db.from("meals").insert({user_id:user.id,meal_date:today(),name:f.elements.namedItem("name").value.trim(),meal_type:f.elements.namedItem("type").value,calories:Number(f.elements.namedItem("calories").value)||0,protein:Number(f.elements.namedItem("protein").value)||0,carbs:Number(f.elements.namedItem("carbs").value)||0,fats:Number(f.elements.namedItem("fats").value)||0,fibre:Number(f.elements.namedItem("fibre").value)||0});
     if(result.error)return toast(result.error.message);toast("Food added to today's diary");show("nutrition");
   });
   $("saved-food-form").addEventListener("submit",async e=>{
     e.preventDefault();const f=e.currentTarget;
-    const result=await db.from("foods").insert({user_id:user.id,name:f.food_name.value.trim(),calories:Number(f.food_calories.value)||0,protein:Number(f.food_protein.value)||0,carbs:Number(f.food_carbs.value)||0,fats:Number(f.food_fats.value)||0,fibre:Number(f.food_fibre.value)||0});
-    if(result.error)return toast(result.error.message);toast("Food saved to your library");show("nutrition");
+    const food={name:f.elements.namedItem("food_name").value.trim(),calories:Number(f.elements.namedItem("food_calories").value)||0,protein:Number(f.elements.namedItem("food_protein").value)||0,carbs:Number(f.elements.namedItem("food_carbs").value)||0,fats:Number(f.elements.namedItem("food_fats").value)||0,fibre:Number(f.elements.namedItem("food_fibre").value)||0};
+    const foods=[...(user.user_metadata?.bloom_saved_foods||[]),food];
+    const {data,error}=await db.auth.updateUser({data:{bloom_saved_foods:foods}});
+    if(error)return toast(error.message);user=data.user;toast("Food saved to your library");show("nutrition");
   });
   $("saved-food-list").addEventListener("click",async e=>{
     const button=e.target.closest(".saved-food-add");if(!button)return;
-    const food=bloomFoodCache.find(x=>String(x.id)===button.dataset.foodId);if(!food)return;
+    const food=bloomFoodCache[Number(button.dataset.foodId)];if(!food)return;
     const result=await db.from("meals").insert({user_id:user.id,meal_date:today(),name:food.name,meal_type:"Snack",calories:Number(food.calories)||0,protein:Number(food.protein)||0,carbs:Number(food.carbs)||0,fats:Number(food.fats)||0,fibre:Number(food.fibre)||0});
     if(result.error)return toast(result.error.message);toast("Saved food added to diary");loadMeals();
+  });
+  $("water-add-form").addEventListener("submit",async e=>{
+    e.preventDefault();const ml=Number(e.currentTarget.elements.namedItem("water_ml").value)||0;if(ml<=0)return;
+    const all={...(user.user_metadata?.bloom_water||{})},date=today();all[date]=Number(all[date]||0)+ml;
+    const {data,error}=await db.auth.updateUser({data:{bloom_water:all}});
+    if(error)return toast(error.message);user=data.user;toast("Water added");loadMeals();e.currentTarget.reset();
   });
 }
