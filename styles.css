@@ -335,3 +335,63 @@ html[data-theme="midnight"] .portion-edit input,html[data-theme="midnight"] .bar
   .dashboard-macro-layout{gap:10px}
   .macro-donut{width:138px}
 }
+
+
+/* Food finder and scanner: clearer actions, live states and thumb-friendly controls. */
+.nutrition-add-card>h2{margin-bottom:5px}
+.nutrition-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;margin:16px 0 18px}
+.nutrition-search input{min-height:48px;font-size:15px;padding:12px 14px;border-radius:13px}
+.nutrition-search button{min-height:48px;padding:0 20px}
+.food-search-feedback{display:grid;gap:5px;margin:16px 0 8px}
+.food-search-feedback>div{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.food-search-feedback>div b{font-size:13px}
+.food-search-feedback>div small{font-size:11px;color:var(--muted)}
+.food-search-feedback .nutrition-hint{margin:0}
+.food-results{display:grid;gap:8px;margin-top:10px}
+.food-result{min-height:76px;padding:13px 14px;border-radius:13px;transition:border-color .15s,transform .15s}
+.food-result:hover,.food-result:focus-visible{border-color:var(--brown);transform:translateY(-1px);outline:none}
+.food-result-main{min-width:0;display:grid;gap:5px}
+.food-result-main b{font-size:13px;line-height:1.35}
+.food-result-main em{font-size:10px;color:var(--muted);font-style:normal}
+.food-result>strong{display:grid;grid-template-columns:auto;justify-items:end;gap:2px;font-size:17px;color:var(--brown)}
+.food-result>strong small{font-size:9px;color:var(--muted);font-weight:500}
+.food-result-arrow{font-size:18px;line-height:1;color:var(--muted)}
+.food-empty,.food-search-loading{display:flex;flex-direction:column;gap:5px;padding:18px;border:1px dashed var(--line);border-radius:13px;color:var(--muted);font-size:12px}
+.food-empty b{color:var(--ink);font-size:13px}
+.food-search-loading{flex-direction:row;align-items:center}
+.loading-dot{width:9px;height:9px;border-radius:50%;background:#c99b98;box-shadow:0 0 0 5px #c99b9826;animation:bloomPulse 1s infinite}
+@keyframes bloomPulse{50%{opacity:.35;transform:scale(.8)}}
+.barcode-tools{padding:15px;gap:12px}
+.scanner-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.scanner-heading>div{display:grid;gap:4px}
+.scanner-heading b{font-size:13px}
+.scanner-heading small{font-size:11px;color:var(--muted)}
+.scanner-ready{padding:5px 9px;border-radius:20px;background:#eee9e3;color:#71645b;font-size:10px;font-weight:700;white-space:nowrap}
+.scanner-ready.is-active{background:#e3efe5;color:#426d4d}
+.scanner-ready.is-error{background:#f7e5e1;color:#9b5147}
+.scanner-start{width:100%;min-height:48px;justify-content:center;font-weight:700}
+.scanner-start span{font-size:19px;margin-right:6px}
+.scanner-camera{display:grid;gap:8px}
+.scanner-video-wrap{position:relative;overflow:hidden;border-radius:13px;background:#171717;min-height:180px}
+.scanner-video-wrap video{width:100%;height:230px;max-height:55vw;object-fit:cover}
+.scanner-frame{position:absolute;left:12%;right:12%;top:28%;height:42%;border:2px solid #fff;border-radius:12px;box-shadow:0 0 0 999px #0003;pointer-events:none}
+.scanner-live{margin:0;padding:9px 11px;border-radius:10px;background:#e3efe5;color:#426d4d;font-size:12px;line-height:1.4}
+.scanner-camera .text-button{justify-self:start}
+.barcode-manual{display:grid;grid-template-columns:minmax(0,1fr) auto}
+.barcode-manual input{min-height:45px;font-size:14px}
+.barcode-manual button{min-height:45px}
+.barcode-tools .nutrition-hint{line-height:1.5}
+html[data-theme="midnight"] .scanner-ready{background:#665344;color:#f1e4d0}
+html[data-theme="midnight"] .scanner-ready.is-active{background:#344c3a;color:#e6f2e7}
+html[data-theme="midnight"] .scanner-ready.is-error{background:#603d36;color:#ffe9e3}
+html[data-theme="midnight"] .scanner-live{background:#344c3a;color:#e6f2e7}
+@media(max-width:560px){
+ .nutrition-search{grid-template-columns:1fr}
+ .nutrition-search button{width:100%}
+ .food-search-feedback>div{align-items:flex-start;flex-direction:column;gap:3px}
+ .food-result{padding:12px;gap:8px}
+ .food-result-main em{line-height:1.35}
+ .barcode-manual{grid-template-columns:1fr}
+ .barcode-manual button{width:100%}
+ .scanner-video-wrap video{height:210px;max-height:65vw}
+}
