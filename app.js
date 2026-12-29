@@ -1,6 +1,6 @@
 // BLOOM starter. Configure with your Supabase project URL and publishable/anon key.
-const SUPABASE_URL = "https://uprbwnhterhlaljjhtrp.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_EqB_M_7gfpW5y6ZqENXt_g_PljehNcD";
+const SUPABASE_URL ="https://uprbwnhterhlaljjhtrp.supabase.co";
+const SUPABASE_ANON_KEY ="sb_publishable_EqB_M_7gfpW5y6ZqENXt_g_PljehNcD";
 const $ = id => document.getElementById(id);
 let db, user;
 const today = () => new Date().toISOString().slice(0,10);
