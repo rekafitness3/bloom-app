@@ -144,7 +144,7 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape")bloomSetMobi
 templates.nutrition = '<div class="nutrition-page">'+
 '<section class="card nutrition-hero"><div class="nutrition-hero-top"><div><p class="eyebrow">YOUR DAILY FOOD DIARY</p><h2>Eat well. Track simply.</h2><p>Choose foods, set your portions and watch your daily totals update.</p></div><div class="nutrition-date" id="nutrition-date"></div></div>'+
 '<div class="nutrition-calorie-row"><div><span class="eyebrow">CALORIES EATEN</span><div class="nutrition-big-number" id="cal-total">0</div><span class="nutrition-unit">kcal today</span></div><div class="nutrition-goal-display"><span class="eyebrow">DAILY TARGET</span><strong id="cal-goal-display">Not set</strong><span id="cal-remaining">Set your daily target below</span></div></div><div class="nutrition-progress"><i id="cal-progress" style="width:0%"></i></div><div id="macro-summary" class="nutrition-macros"></div></section>'+
-'<section class="nutrition-columns"><article class="card nutrition-add-card"><p class="eyebrow">ADD WHAT YOU HAVE EATEN</p><h2>Find a food</h2><p>Search foods, then enter the amount you actually ate.</p><form id="food-search-form" class="nutrition-search"><input name="query" placeholder="Search e.g. oats, yoghurt, chicken" required><button class="primary">Search foods</button></form><div class="barcode-tools"><button type="button" class="secondary" id="barcode-start">Scan QR code or product barcode</button><div class="barcode-manual"><input id="barcode-input" inputmode="numeric" placeholder="Or enter barcode number"><button type="button" class="secondary" id="barcode-lookup">Look up</button></div><p id="barcode-status" class="nutrition-hint">Scan a product QR code or barcode, or type its number. QR codes must contain a product link or barcode.</p><div id="barcode-camera" class="hidden"><video id="barcode-video" playsinline muted></video><button type="button" class="text-button" id="barcode-stop">Stop camera</button></div></div><div id="food-search-status" class="nutrition-hint">Food data from Open Food Facts. Check product labels where possible.</div><div id="food-search-results" class="food-results"></div>'+
+'<section class="nutrition-columns"><article class="card nutrition-add-card"><p class="eyebrow">ADD WHAT YOU HAVE EATEN</p><h2>Find a food</h2><p>Search foods, then enter the amount you actually ate.</p><form id="food-search-form" class="nutrition-search"><input name="query" placeholder="Search e.g. oats, yoghurt, chicken" required><button class="primary">Search foods</button></form><div class="barcode-tools"><div class="scanner-heading"><div><b>Scan a product</b><small>Use your camera for a barcode, or type the numbers below.</small></div><span class="scanner-ready" id="scanner-indicator">Ready</span></div><button type="button" class="secondary scanner-start" id="barcode-start"><span aria-hidden="true">▦</span> Open barcode scanner</button><div id="barcode-camera" class="scanner-camera hidden"><div class="scanner-video-wrap"><video id="barcode-video" playsinline muted></video><div class="scanner-frame" aria-hidden="true"></div></div><p class="scanner-live" id="scanner-live">Camera opening…</p><button type="button" class="text-button" id="barcode-stop">Close scanner</button></div><div class="barcode-manual"><input id="barcode-input" inputmode="numeric" autocomplete="off" placeholder="Enter barcode number"><button type="button" class="secondary" id="barcode-lookup">Find product</button></div><p id="barcode-status" class="nutrition-hint" aria-live="polite">The scanner will show a live camera preview when ready. QR codes only work when they contain a product barcode or product code.</p></div><div class="food-search-feedback"><div><b>Search food database</b><small>Search by food or product name.</small></div><p id="food-search-status" class="nutrition-hint" aria-live="polite">Food information is provided by Open Food Facts. Check packaging for the most accurate values.</p></div><div id="food-search-results" class="food-results" aria-live="polite"></div>'+
 '<div id="portion-panel" class="portion-panel hidden"><div class="selected-food"><div><span class="eyebrow">SELECTED FOOD</span><h3 id="selected-food-name"></h3><small>Nutrition calculated from values per 100g</small></div><button type="button" class="text-button" id="change-food">Change</button></div><label class="portion-label">How much did you eat?<div class="portion-input-row"><input id="portion-grams" type="number" min="1" value="100"><span>grams</span></div></label><label class="meal-type-label">Add to<select id="portion-meal-type"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></label><div id="portion-nutrition" class="portion-nutrition"></div><button type="button" class="primary" id="add-selected-food">Add portion to diary</button></div>'+
 '<details class="manual-food-details"><summary>Cannot find your food? Enter it manually</summary><form id="manual-meal-form" class="manual-food-grid"><label>Food name<input name="name" required placeholder="e.g. Homemade chicken wrap"></label><label>Calories for amount eaten<input name="calories" type="number" min="0" required></label><label>Protein (g)<input name="protein" type="number" min="0" step=".1"></label><label>Carbs (g)<input name="carbs" type="number" min="0" step=".1"></label><label>Fat (g)<input name="fats" type="number" min="0" step=".1"></label><label>Meal<select name="type"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></label><button class="primary">Add food</button></form></details></article>'+
 '<article class="card nutrition-goal-card"><p class="eyebrow">YOUR DAILY TARGET</p><h2>How much do you want to eat a day?</h2><p>Set your calorie target here. Change it whenever you need.</p><form id="nutrition-goals-form" class="goal-form"><label>Daily calories (kcal)<input name="calories" type="number" min="1" placeholder="e.g. 2000" required></label><details><summary>Optional macro targets</summary><div class="goal-macros"><label>Protein (g)<input name="protein" type="number" min="0" step=".1"></label><label>Carbs (g)<input name="carbs" type="number" min="0" step=".1"></label><label>Fat (g)<input name="fats" type="number" min="0" step=".1"></label></div></details><button class="secondary">Save daily target</button></form></article></section>'+
@@ -175,23 +175,30 @@ async function loadMeals(){
 }
 function bloomUpdatePortion(){if(!bloomSelectedFood)return;const v=bloomPortion(bloomSelectedFood,Math.max(1,Number($("portion-grams").value)||100));$("portion-nutrition").innerHTML=[["kcal",Math.round(v.calories)],["protein",bloomFmt(v.protein)+"g"],["carbs",bloomFmt(v.carbs)+"g"],["fat",bloomFmt(v.fats)+"g"],].map(x=>'<div><b>'+x[1]+'</b><small>'+x[0]+'</small></div>').join("");}
 async function bloomSearch(query){
- $("food-search-status").textContent="Searching English food products…";$("food-search-results").innerHTML="";
+ const clean=String(query||"").trim();
+ if(!clean)return;
+ const status=$("food-search-status"),results=$("food-search-results"),button=$("food-search-form").querySelector("button");
+ status.textContent="Searching the food database…";
+ results.innerHTML='<div class="food-search-loading"><span class="loading-dot"></span><span>Finding matching foods…</span></div>';
+ if(button){button.disabled=true;button.textContent="Searching…";}
  try{
-  const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(query)+"&search_simple=1&action=process&json=1&page_size=50&lc=en&fields=product_name,brands,nutriments,code,lang,languages_tags";
-  const response=await fetch(url,{headers:{"Accept":"application/json"}});if(!response.ok)throw new Error("Food search is unavailable right now.");
-  const data=await response.json(),words=query.toLowerCase().split(/\s+/).filter(Boolean);
-  let products=(data.products||[]).filter(p=>p.product_name&&p.nutriments&&p.nutriments["energy-kcal_100g"]!==undefined&&((p.lang||"").toLowerCase()==="en"||(p.languages_tags||[]).includes("en:english")));
-  const score=p=>{const n=(p.product_name||"").toLowerCase();return words.reduce((s,w)=>s+(n.includes(w)?1:0),0);};
-  products=products.filter(p=>score(p)===words.length).sort((a,b)=>score(b)-score(a)).slice(0,15);
-  if(!products.length){const fallback=(data.products||[]).filter(p=>p.product_name&&p.nutriments&&p.nutriments["energy-kcal_100g"]!==undefined&&(p.lang||"").toLowerCase()==="en");products=fallback.filter(p=>score(p)>0).sort((a,b)=>score(b)-score(a)).slice(0,12);}
+  const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(clean)+"&search_simple=1&action=process&json=1&page_size=40&lc=en&fields=product_name,brands,nutriments,code,lang,languages_tags";
+  const response=await fetch(url,{headers:{"Accept":"application/json"}});
+  if(!response.ok)throw new Error("The food database is temporarily unavailable. Please try again.");
+  const data=await response.json(),words=clean.toLowerCase().split(/\\s+/).filter(Boolean);
+  let products=(data.products||[]).filter(p=>p.product_name&&p.nutriments&&p.nutriments["energy-kcal_100g"]!==undefined);
+  const score=p=>{const name=(p.product_name||"").toLowerCase(),brand=(p.brands||"").toLowerCase();return words.reduce((s,w)=>s+(name.includes(w)?3:brand.includes(w)?1:0),0);};
+  products=products.filter(p=>score(p)>0).sort((a,b)=>score(b)-score(a)).slice(0,15);
   window.bloomSearchResults=products.map(p=>({name:p.product_name+(p.brands?" · "+p.brands:""),...bloomProductNutrients(p)}));
-  $("food-search-status").textContent=products.length?"English results matching your search. Choose one and enter your portion.":"No matching English results found. Try a shorter search or use manual entry.";
-  $("food-search-results").innerHTML=products.map((p,i)=>'<button type="button" class="food-result" data-food-index="'+i+'"><span><b>'+esc(p.product_name)+'</b><small>'+esc(p.brands||"")+'</small></span><strong>'+Math.round(bloomProductNutrients(p).calories)+' kcal<small>per 100g</small></strong></button>').join("");
- }catch(e){$("food-search-status").textContent=e.message+" You can still add food manually.";}
+  if(!products.length){status.textContent="No matching foods found. Try a shorter search, a brand name, or add it manually.";results.innerHTML='<div class="food-empty"><b>No matches just yet</b><span>Try “chicken”, “Greek yoghurt” or scan the product barcode.</span></div>';return;}
+  status.textContent=products.length+" matching "+(products.length===1?"food":"foods")+" found · values shown per 100g. Choose one to set your portion.";
+  results.innerHTML=products.map((p,i)=>{const n=bloomProductNutrients(p);return '<button type="button" class="food-result" data-food-index="'+i+'"><span class="food-result-main"><b>'+esc(p.product_name)+'</b><small>'+esc(p.brands||"Food product")+'</small><em>Protein '+bloomFmt(n.protein)+'g · Carbs '+bloomFmt(n.carbs)+'g · Fat '+bloomFmt(n.fats)+'g</em></span><strong>'+Math.round(n.calories)+'<small>kcal / 100g</small><span class="food-result-arrow">›</span></strong></button>';}).join("");
+ }catch(e){status.textContent=e.message+" You can still enter the food manually.";results.innerHTML='<div class="food-empty"><b>Search could not load</b><span>Check your connection or use manual food entry.</span></div>';}
+ finally{if(button){button.disabled=false;button.textContent="Search foods";}}
 }
 async function bloomLookupBarcode(code){
  $("food-search-status").textContent="Looking up barcode…";
- try{const response=await fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json?fields=product_name,brands,nutriments,lang,languages_tags");if(!response.ok)throw new Error("Barcode lookup failed.");const data=await response.json(),p=data.product;if(data.status!==1||!p||!p.product_name||!p.nutriments)throw new Error("No nutrition data found for that barcode.");bloomSelectedFood={name:p.product_name+(p.brands?" · "+p.brands:""),...bloomProductNutrients(p)};$("selected-food-name").textContent=bloomSelectedFood.name;$("portion-grams").value=100;$("portion-panel").classList.remove("hidden");bloomUpdatePortion();$("food-search-results").innerHTML="";$("food-search-status").textContent="Product found. Enter the amount you ate.";}catch(e){$("food-search-status").textContent=e.message+" Try searching by food name instead.";}
+ try{const response=await fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json?fields=product_name,brands,nutriments,lang,languages_tags");if(!response.ok)throw new Error("Barcode lookup failed.");const data=await response.json(),p=data.product;if(data.status!==1||!p||!p.product_name||!p.nutriments)throw new Error("No nutrition data found for that barcode.");bloomSelectedFood={name:p.product_name+(p.brands?" · "+p.brands:""),...bloomProductNutrients(p)};$("selected-food-name").textContent=bloomSelectedFood.name;$("portion-grams").value=100;$("portion-panel").classList.remove("hidden");bloomUpdatePortion();$("food-search-results").innerHTML="";$("food-search-status").textContent="Product found. Enter the amount you ate.";$("barcode-status").textContent="Success — product found. Adjust the portion below and add it to your diary.";$("scanner-indicator").textContent="Product found";$("scanner-indicator").classList.add("is-active");}catch(e){$("food-search-status").textContent=e.message+" Try searching by food name instead.";$("barcode-status").textContent=e.message+" Try searching by food name instead.";$("scanner-indicator").textContent="Not found";$("scanner-indicator").classList.remove("is-active");$("scanner-indicator").classList.add("is-error");}
 }
 function bloomHandleScannedCode(raw){
  const value=String(raw||"").trim();
@@ -205,24 +212,53 @@ function bloomHandleScannedCode(raw){
 }
 let bloomScannerStream=null,bloomScannerTimer=null;
 let bloomZxingReader=null,bloomZxingControls=null;
+function bloomScannerState(label,detail,active=false){
+ const badge=$("scanner-indicator"),live=$("scanner-live"),status=$("barcode-status");
+ if(badge){badge.textContent=label;badge.classList.toggle("is-active",active);badge.classList.toggle("is-error",!active&&/unavailable|blocked|error|denied/i.test(label));}
+ if(live)live.textContent=detail;
+ if(status)status.textContent=detail;
+}
 async function bloomStartScanner(){
- const video=$("barcode-video"),status=$("barcode-status");$("barcode-camera").classList.remove("hidden");
+ const video=$("barcode-video");
+ $("barcode-camera").classList.remove("hidden");
+ $("barcode-start").disabled=true;
+ bloomScannerState("Starting","Requesting camera access…",true);
  try{
+  if(!window.isSecureContext){throw new Error("Camera scanning needs a secure HTTPS connection. Open BLOOM using its GitHub Pages address.");}
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error("This browser cannot access a camera. Enter the barcode number below instead.");
   if("BarcodeDetector" in window){
-   const supported=await BarcodeDetector.getSupportedFormats();const formats=["qr_code","ean_13","ean_8","upc_a","upc_e"].filter(x=>supported.includes(x));const detector=new BarcodeDetector({formats});
-   bloomScannerStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});video.srcObject=bloomScannerStream;await video.play();status.textContent="Point your camera at the product barcode.";
-   const scan=async()=>{if(!bloomScannerStream)return;try{const codes=await detector.detect(video);if(codes.length){const code=codes[0].rawValue;bloomStopScanner();bloomHandleScannedCode(code);return;}}catch(e){}bloomScannerTimer=setTimeout(scan,350);};scan();return;
+   const supported=await BarcodeDetector.getSupportedFormats();
+   const formats=["qr_code","ean_13","ean_8","upc_a","upc_e"].filter(x=>supported.includes(x));
+   if(!formats.length)throw new Error("Barcode scanning is not supported by this browser. Enter the barcode number below instead.");
+   const detector=new BarcodeDetector({formats});
+   bloomScannerStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});
+   video.srcObject=bloomScannerStream;await video.play();
+   bloomScannerState("Scanning","Camera is live — hold the barcode inside the frame. Keep it steady and well lit.",true);
+   const scan=async()=>{if(!bloomScannerStream)return;try{const codes=await detector.detect(video);if(codes.length){const code=codes[0].rawValue;bloomStopScanner();bloomScannerState("Code found","Barcode detected. Looking up the product…",true);bloomHandleScannedCode(code);return;}}catch(e){}bloomScannerTimer=setTimeout(scan,220);};scan();return;
   }
   if(window.ZXing?.BrowserMultiFormatReader){
    bloomZxingReader=new ZXing.BrowserMultiFormatReader();
-   status.textContent="Allow camera access, then point it at the product barcode.";
-   bloomZxingControls=await bloomZxingReader.decodeFromVideoDevice(undefined,video,(result,error)=>{if(result){const code=result.getText();bloomStopScanner();bloomHandleScannedCode(code);}});
-   return;
+   bloomZxingControls=await bloomZxingReader.decodeFromVideoDevice(undefined,video,(result,error)=>{if(result){const code=result.getText();bloomStopScanner();bloomScannerState("Code found","Barcode detected. Looking up the product…",true);bloomHandleScannedCode(code);}});
+   bloomScannerState("Scanning","Camera is live — hold the barcode inside the frame. Keep it steady and well lit.",true);return;
   }
-  status.textContent="Live scanning is not available in this browser. Enter the barcode number below instead.";
- }catch(e){status.textContent="Camera permission is needed to scan. Check your browser's camera permission, or enter the barcode number below.";}
+  throw new Error("Live scanning is not available in this browser. Enter the barcode number below instead.");
+ }catch(e){
+  bloomStopScanner();
+  const msg=e.name==="NotAllowedError"?"Camera permission was blocked. Allow camera access for BLOOM in Safari settings, then try again.":e.name==="NotFoundError"?"No camera was found on this device. Enter the barcode number below instead.":(e.message||"Camera could not start.");
+  bloomScannerState("Unavailable",msg,false);
+ }finally{$("barcode-start").disabled=false;}
 }
-function bloomStopScanner(){if(bloomScannerTimer)clearTimeout(bloomScannerTimer);if(bloomScannerStream)bloomScannerStream.getTracks().forEach(t=>t.stop());bloomScannerStream=null;if(bloomZxingControls){bloomZxingControls.stop();bloomZxingControls=null;}if(bloomZxingReader){bloomZxingReader.reset();bloomZxingReader=null;}const v=$("barcode-video");if(v)v.srcObject=null;}
+function bloomStopScanner(){
+ if(bloomScannerTimer)clearTimeout(bloomScannerTimer);
+ if(bloomScannerStream)bloomScannerStream.getTracks().forEach(t=>t.stop());
+ bloomScannerStream=null;
+ if(bloomZxingControls){bloomZxingControls.stop();bloomZxingControls=null;}
+ if(bloomZxingReader){bloomZxingReader.reset();bloomZxingReader=null;}
+ const v=$("barcode-video");if(v)v.srcObject=null;
+ const camera=$("barcode-camera");if(camera)camera.classList.add("hidden");
+ const start=$("barcode-start");if(start)start.disabled=false;
+ bloomScannerState("Ready","Scanner closed. You can reopen it or enter the barcode number manually.",false);
+}
 async function bloomUpdateMealPortion(id){
  const input=document.querySelector('[data-edit-grams="'+id+'"]'),saved={...(user.user_metadata?.bloom_meal_nutrition||{})},p=saved[id],grams=Math.max(1,Number(input?.value)||1);if(!p)return toast("This food does not have saved portion data.");
  const v=bloomPortion(p,grams),update={calories:Math.round(v.calories),protein:v.protein,carbs:v.carbs,fats:v.fats,fibre:v.fibre,name:p.name+" · "+bloomFmt(grams)+"g"};
@@ -241,7 +277,7 @@ function bind(page){
  $("food-search-form").addEventListener("submit",e=>{e.preventDefault();bloomSearch(e.currentTarget.elements.namedItem("query").value.trim());});
  $("food-search-results").addEventListener("click",e=>{const b=e.target.closest("[data-food-index]");if(!b)return;bloomSelectedFood=window.bloomSearchResults?.[Number(b.dataset.foodIndex)];if(!bloomSelectedFood)return;$("selected-food-name").textContent=bloomSelectedFood.name;$("portion-grams").value=100;$("portion-panel").classList.remove("hidden");bloomUpdatePortion();});
  $("portion-grams").addEventListener("input",bloomUpdatePortion);
- $("barcode-start").addEventListener("click",bloomStartScanner);$("barcode-stop").addEventListener("click",bloomStopScanner);$("barcode-lookup").addEventListener("click",()=>{const code=$("barcode-input").value.trim();if(code)bloomLookupBarcode(code);});
+ $("barcode-start").addEventListener("click",bloomStartScanner);$("barcode-stop").addEventListener("click",bloomStopScanner);$("barcode-lookup").addEventListener("click",()=>{const code=$("barcode-input").value.trim();if(!/^\\d{8,14}$/.test(code)){$("barcode-status").textContent="Enter a barcode containing 8–14 digits.";return;}bloomLookupBarcode(code);});$("barcode-input").addEventListener("keydown",e=>{if(e.key==="Enter"){$("barcode-lookup").click();}});
  $("meal-list").addEventListener("click",e=>{const b=e.target.closest("[data-update-portion]");if(b)bloomUpdateMealPortion(b.dataset.updatePortion);});
  $("change-food").addEventListener("click",()=>{$("portion-panel").classList.add("hidden");bloomSelectedFood=null;});
  $("add-selected-food").addEventListener("click",async()=>{if(!bloomSelectedFood)return;const grams=Math.max(1,Number($("portion-grams").value)||100),v=bloomPortion(bloomSelectedFood,grams),r=await db.from("meals").insert({user_id:user.id,meal_date:today(),name:bloomSelectedFood.name+" · "+bloomFmt(grams)+"g",meal_type:$("portion-meal-type").value,calories:Math.round(v.calories),protein:v.protein,carbs:v.carbs,fats:v.fats,fibre:v.fibre}).select("id").single();if(r.error)return toast(r.error.message);const saved={...(user.user_metadata?.bloom_meal_nutrition||{})};saved[r.data.id]={name:bloomSelectedFood.name,grams,...bloomSelectedFood};const meta=await db.auth.updateUser({data:{bloom_meal_nutrition:saved}});if(meta.error)return toast(meta.error.message);user=meta.data.user;toast("Portion added to diary");bloomSelectedFood=null;show("nutrition");});
