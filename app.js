@@ -123,7 +123,7 @@ templates.nutrition = `
 let bloomFoodCache = [];
 let bloomNutritionTotals = {calories:0,protein:0,carbs:0,fats:0,fibre:0};
 const bloomNutrients = ["calories","protein","carbs","fats","fibre"];
-function bloomNutritionGoals(){return Object.assign({calories:2000,protein:120,carbs:220,fats:65,fibre:30},user?.user_metadata?.nutrition_goals||{});}
+function bloomNutritionGoals(){return Object.assign({calories:0,protein:0,carbs:0,fats:0,fibre:0},user?.user_metadata?.nutrition_goals||{});}
 async function loadMeals(){
   const date=today();
   const [mr,fr]=await Promise.all([
@@ -139,13 +139,13 @@ async function loadMeals(){
   $("nutrition-date").textContent=new Date(date+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
   $("cal-total").textContent=Math.round(bloomNutritionTotals.calories).toLocaleString()+" kcal";
   const remaining=Number(goals.calories)-bloomNutritionTotals.calories;
-  $("cal-remaining").textContent=remaining>=0?remaining.toLocaleString()+" kcal remaining of "+Number(goals.calories).toLocaleString():Math.abs(remaining).toLocaleString()+" kcal over your goal";
+  $("cal-remaining").textContent=Number(goals.calories)>0?(remaining>=0?remaining.toLocaleString()+" kcal remaining of "+Number(goals.calories).toLocaleString():Math.abs(remaining).toLocaleString()+" kcal over your goal"):"Add your own calorie goal below to track your daily progress.";
   $("cal-progress").style.width=Math.min(100,goals.calories?bloomNutritionTotals.calories/goals.calories*100:0)+"%";
-  $("macro-summary").innerHTML=[["Protein","protein"],["Carbs","carbs"],["Fat","fats"],["Fibre","fibre"]].map(([label,key])=>'<div class="macro-item"><b>'+Math.round(bloomNutritionTotals[key]*10)/10+'g</b><span>'+label+' / '+Number(goals[key]||0)+'g</span><div class="week-track"><i style="width:'+Math.min(100,goals[key]?bloomNutritionTotals[key]/goals[key]*100:0)+'%"></i></div></div>').join("");
+  $("macro-summary").innerHTML=[["Protein","protein"],["Carbs","carbs"],["Fat","fats"],["Fibre","fibre"]].map(([label,key])=>'<div class="macro-item"><b>'+Math.round(bloomNutritionTotals[key]*10)/10+'g</b><span>'+label+' / '+(Number(goals[key])>0?Number(goals[key])+'g goal':'goal not set')+'</span><div class="week-track"><i style="width:'+Math.min(100,goals[key]>0?bloomNutritionTotals[key]/goals[key]*100:0)+'%"></i></div></div>').join("");
   $("meal-list").innerHTML=meals.map(m=>'<div class="entry"><span><b>'+esc(m.meal_type)+'</b><br>'+esc(m.name)+'<br><small>'+Math.round(Number(m.protein||0))+'g protein · '+Math.round(Number(m.carbs||0))+'g carbs · '+Math.round(Number(m.fats||0))+'g fat</small></span><b>'+Number(m.calories||0).toLocaleString()+' kcal</b></div>').join("")||"<p>No food logged today yet. Add your first meal above.</p>";
   $("saved-food-list").innerHTML=bloomFoodCache.map(f=>'<div class="entry"><span><b>'+esc(f.name)+'</b><br><small>'+Number(f.calories||0)+' kcal · '+Number(f.protein||0)+'g protein · '+Number(f.carbs||0)+'g carbs · '+Number(f.fats||0)+'g fat</small></span><button type="button" class="secondary saved-food-add" data-food-id="'+esc(f.id)+'">Add to diary</button></div>').join("")||"<p>Your saved foods will appear here.</p>";
   const form=$("nutrition-goals-form"), current=bloomNutritionGoals();
-  if(form) bloomNutrients.forEach(k=>{form.elements[k].value=current[k]});
+  if(form) bloomNutrients.forEach(k=>{form.elements[k].value=current[k]||""});
 }
 function bind(page){
   if(page!=="nutrition"){
