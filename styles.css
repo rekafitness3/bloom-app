@@ -465,3 +465,78 @@ html[data-theme="midnight"] .scanner-live{background:#344c3a;color:#e6f2e7}
 .food-macro-edit-panel .form{max-width:620px}
 .measurement-entry,.mealplan-entry{align-items:flex-start}
 .shopping-item button{padding:5px}
+
+
+/* BLOOM food tracker: calmer spacing and easier-to-scan food logging. */
+.nutrition-page{gap:24px}
+.nutrition-page>.card{border-radius:18px}
+.nutrition-hero{padding:30px}
+.nutrition-columns{gap:24px;grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr)}
+.nutrition-add-card,.nutrition-goal-card{padding:26px}
+.nutrition-add-card>p:not(.eyebrow){font-size:13px;line-height:1.7;max-width:720px}
+.nutrition-search{gap:12px;margin:20px 0 22px}
+.nutrition-search input{min-height:54px;padding:14px 16px;font-size:16px}
+.nutrition-search button{min-height:54px;padding:0 22px}
+.barcode-tools{gap:13px;padding:17px;margin:18px 0;border-radius:15px}
+.food-search-feedback{gap:8px;margin:20px 0 12px}
+.food-search-feedback>div b{font-size:14px}
+.food-search-feedback>div small,.nutrition-hint{font-size:12px;line-height:1.65}
+.food-results{gap:11px;margin-top:14px}
+.food-result{min-height:88px;padding:17px 18px;border-radius:15px;gap:18px}
+.food-result b{font-size:15px;line-height:1.4}
+.food-result small{font-size:12px}
+.food-result em{font-size:12px;font-style:normal;color:var(--muted)}
+.food-result strong{font-size:15px;gap:6px}
+.food-result strong small{font-size:11px}
+.portion-panel{padding:21px;margin-top:20px;border-radius:16px}
+.selected-food h3{font-size:18px}
+.selected-food small{font-size:12px}
+.portion-label,.meal-type-label,.goal-form>label,.manual-food-grid label,.water-add-form label{font-size:13px;gap:9px;margin-top:17px}
+.portion-input-row input{width:150px;min-height:48px;font-size:16px}
+.meal-type-label select{min-height:46px;min-width:180px;font-size:14px}
+.portion-nutrition{gap:10px;margin:19px 0}
+.portion-nutrition div{padding:14px 8px;gap:7px;border-radius:12px}
+.portion-nutrition b{font-size:16px}
+.portion-nutrition small{font-size:11px}
+.portion-panel>.primary{min-height:48px;font-size:14px}
+.manual-food-details{margin-top:22px;padding-top:18px}
+.manual-food-details summary,.goal-form summary{font-size:13px;padding:4px 0}
+.nutrition-goal-card h2,.nutrition-add-card h2{font-size:25px;line-height:1.25}
+.goal-form{gap:15px;margin-top:18px}
+.goal-form input,.manual-food-grid input,.manual-food-grid select{min-height:46px;padding:12px 14px;font-size:14px}
+.nutrition-diary-card{padding:28px}
+.meal-groups{gap:18px;margin-top:20px}
+.meal-group{padding:18px;border-radius:15px}
+.meal-group-heading{padding-bottom:13px}
+.meal-group-heading h3{font-size:19px}
+.meal-group-heading span{font-size:12px}
+.meal-entry{gap:16px;padding:15px 0;font-size:14px;line-height:1.45}
+.meal-entry>div{gap:7px;min-width:0}
+.meal-entry b{font-size:14px;overflow-wrap:anywhere}
+.meal-entry small{font-size:12px;line-height:1.5}
+.meal-entry-actions strong{font-size:13px}
+.meal-entry-actions .text-button{font-size:11px;padding:7px 3px}
+.empty-meal{font-size:13px;margin:17px 0 5px}
+.water-card{padding:26px}
+.water-add-form input{min-height:46px;font-size:14px}
+@media(max-width:850px){
+ .nutrition-columns{grid-template-columns:1fr}
+ .nutrition-add-card,.nutrition-goal-card{padding:22px}
+}
+@media(max-width:600px){
+ .nutrition-page{gap:17px}
+ .nutrition-hero{padding:21px}
+ .nutrition-add-card,.nutrition-goal-card,.nutrition-diary-card,.water-card{padding:19px}
+ .nutrition-search{grid-template-columns:1fr;gap:9px}
+ .nutrition-search button{width:100%}
+ .food-result{min-height:82px;padding:14px;gap:10px}
+ .food-result b{font-size:14px}
+ .food-result em{font-size:11px;line-height:1.4}
+ .meal-groups{gap:13px;margin-top:16px}
+ .meal-group{padding:15px}
+ .meal-entry{padding:13px 0}
+ .portion-nutrition{gap:6px}
+ .portion-nutrition div{padding:12px 5px}
+ .portion-nutrition b{font-size:14px}
+ .water-add-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+}
