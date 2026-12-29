@@ -285,3 +285,5 @@ html[data-theme="midnight"] .portion-edit input,html[data-theme="midnight"] .bar
 .reset-password-form h2{margin:0}
 .reset-password-form p{margin:0}
 .reset-password-form .text-button{justify-self:center}
+
+.login-card #forgot-password{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:2!important;margin:2px 0 0!important;padding:9px 0!important;text-align:left!important;color:#946b68!important;cursor:pointer!important}
