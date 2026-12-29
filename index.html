@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8efec"><title>BLOOM — Your personal space</title>
-<link rel="stylesheet" href="styles.css?v=reset-password-4">
+<link rel="stylesheet" href="styles.css?v=reset-password-5">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -16,7 +16,7 @@
       <label>Password<input id="password" type="password" autocomplete="current-password" minlength="12" required></label>
       <div class="actions"><button class="primary" type="submit">Sign in</button><button class="secondary" id="signup" type="button">Create account</button></div>
     </form>
-    <button id="forgot-password" class="secondary forgot-password" type="button">Forgot your password?</button>
+    <button id="forgot-password" class="secondary forgot-password" type="button" onclick="window.bloomForgotPassword(event)">Forgot your password?</button>
     <form id="password-reset-form" class="hidden reset-password-form">
       <h2>Choose a new password</h2>
       <p class="muted">Enter a new password for your BLOOM account.</p>
@@ -37,5 +37,5 @@
 </div>
 <div id="toast" class="toast hidden"></div>
 <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
-<script src="app.js?v=reset-password-4"></script>
+<script src="app.js?v=reset-password-5"></script>
 </body></html>
