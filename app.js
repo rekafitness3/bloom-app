@@ -187,10 +187,11 @@ function bloomLocalFoodSearch(query,foods){
  const expanded=tokens.map(t=>[t,...(synonyms[t]||[])]);
  return foods.map(f=>{
   const name=normal(f.name),parts=name.split(/[^a-z0-9]+/).filter(Boolean);
-  const matched=expanded.filter(group=>group.some(w=>parts.some(p=>p===w||p.startsWith(w)||w.startsWith(p)&&p.length>=4))).length;
+  const matched=expanded.filter(group=>group.some(w=>parts.some(p=>p===w||p.replace(/s$/,"")===w.replace(/s$/,"")))).length;
   if(matched!==tokens.length)return null;
-  const phrase=name.includes(normal(query));
-  const starts=name.startsWith(normal(query));
+  const normalizedName=name.replace(/[^a-z0-9]+/g," ").trim(),normalizedQuery=normal(query).replace(/[^a-z0-9]+/g," ").trim();
+  const phrase=normalizedName.includes(normalizedQuery);
+  const starts=normalizedName.startsWith(normalizedQuery);
   const score=(starts?140:0)+(phrase?45:0)+matched*12-Math.max(0,parts.length-tokens.length)*0.4;
   return {food:{name:f.name,brand:"Generic food · "+(f.source==="uk_cofid"?"UK CoFID":"USDA FoodData Central"),calories:Number(f.energyKcal),protein:Number(f.proteinG),carbs:Number(f.carbsG),fats:Number(f.fatG),fibre:Number(f.fibreG)||0},score};
  }).filter(Boolean).sort((a,b)=>b.score-a.score||a.food.name.localeCompare(b.food.name)).slice(0,40).map(x=>x.food);
