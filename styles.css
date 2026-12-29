@@ -13,3 +13,32 @@
 :root[data-theme="sage"] .welcome{background:linear-gradient(125deg,#e2e9dc,#fcfdf9 75%)}:root[data-theme="lavender"] .welcome{background:linear-gradient(125deg,#ece1f0,#fefbff 75%)}:root[data-theme="midnight"] .welcome{background:linear-gradient(125deg,#443633,#352c29 75%)}
 .profile-shortcut{border:0;cursor:pointer;color:var(--brown)}.theme-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}.theme-choice{display:grid;text-align:left;gap:7px;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--white);color:var(--ink)}.theme-choice.selected{outline:2px solid var(--pink);border-color:var(--pink)}.theme-choice b{font-size:12px}.theme-choice small{font-size:10px;color:var(--muted)}.swatches{display:flex;gap:5px}.swatches i{width:23px;height:23px;border-radius:50%;background:#f2e2df;border:1px solid #eadfd9}.theme-choice[data-theme="sage"] .swatches i:nth-child(1){background:#f3f5ed}.theme-choice[data-theme="sage"] .swatches i:nth-child(2){background:#b7c6ad}.theme-choice[data-theme="sage"] .swatches i:nth-child(3){background:#465744}.theme-choice[data-theme="lavender"] .swatches i:nth-child(1){background:#f6f1f8}.theme-choice[data-theme="lavender"] .swatches i:nth-child(2){background:#cbb6d5}.theme-choice[data-theme="lavender"] .swatches i:nth-child(3){background:#594463}.theme-choice[data-theme="midnight"] .swatches i:nth-child(1){background:#292321}.theme-choice[data-theme="midnight"] .swatches i:nth-child(2){background:#bd8d83}.theme-choice[data-theme="midnight"] .swatches i:nth-child(3){background:#e4c3b9}
 :root[data-theme="midnight"] .login-wrap{background:radial-gradient(circle at 20% 10%,#443633,transparent 36%),var(--cream)}:root[data-theme="midnight"] .login-card{background:var(--white)}
+
+
+/* Midnight Cocoa: softer, lighter chocolate with warm beige accents. */
+:root[data-theme="midnight"]{
+  --cream:#342a26;
+  --blush:#514139;
+  --pink:#d8c5a9;
+  --brown:#e7d5bd;
+  --ink:#f5ece3;
+  --muted:#c6b5a6;
+  --line:#655349;
+  --white:#433630;
+  --shadow:0 12px 35px #00000028;
+}
+:root[data-theme="midnight"] .welcome{background:linear-gradient(125deg,#514139,#433630 75%)}
+:root[data-theme="midnight"] .secondary,
+:root[data-theme="midnight"] .pill{background:#514139;color:#ead9c2}
+:root[data-theme="midnight"] .text-button{color:#d8c5a9}
+:root[data-theme="midnight"] .week-track,
+:root[data-theme="midnight"] .activity-bar{background:#59483e}
+:root[data-theme="midnight"] .week-track i,
+:root[data-theme="midnight"] .activity-bar i{background:#d8c5a9}
+:root[data-theme="midnight"] .activity-bar.food i{background:#bba68b}
+:root[data-theme="midnight"] .theme-choice.selected{outline-color:#d8c5a9;border-color:#d8c5a9}
+:root[data-theme="midnight"] .theme-choice[data-theme="midnight"] .swatches i:nth-child(1){background:#342a26}
+:root[data-theme="midnight"] .theme-choice[data-theme="midnight"] .swatches i:nth-child(2){background:#d8c5a9}
+:root[data-theme="midnight"] .theme-choice[data-theme="midnight"] .swatches i:nth-child(3){background:#e7d5bd}
+:root[data-theme="midnight"] .mark{background:#514139;color:#e7d5bd}
+:root[data-theme="midnight"] .avatar{background:#514139;color:#e7d5bd}
