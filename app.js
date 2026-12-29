@@ -148,7 +148,12 @@ async function loadMeals(){
   if(form) bloomNutrients.forEach(k=>{form.elements[k].value=current[k]});
 }
 function bind(page){
-  if(page!=="nutrition")return;
+  if(page!=="nutrition"){
+    const forms={habits:["habit-form",async f=>db.from("habits").insert({user_id:user.id,name:f.name.value.trim(),icon:f.icon.value.trim()})],workouts:["workout-form",async f=>db.from("workouts").insert({user_id:user.id,workout_date:today(),workout_type:f.type.value,duration_minutes:Number(f.duration.value)||0,notes:f.notes.value})],journal:["journal-form",async f=>db.from("journal_entries").insert({user_id:user.id,entry_date:today(),title:f.title.value,content:f.content.value})]};
+    if(!forms[page])return;const [id,save]=forms[page];
+    $(id).addEventListener("submit",async e=>{e.preventDefault();const result=await save(e.currentTarget);if(result.error)return toast(result.error.message);toast("Saved to your BLOOM space");show(page)});
+    return;
+  }
   $("nutrition-goals-form").addEventListener("submit",async e=>{
     e.preventDefault();const f=e.currentTarget;
     const goals={};bloomNutrients.forEach(k=>goals[k]=Number(f.elements[k].value)||0);
