@@ -134,7 +134,7 @@ function bloomSetMobileMenu(open){
  document.body.classList.toggle("menu-open",open);
 }
 $("mobile-menu-toggle").addEventListener("click",()=>bloomSetMobileMenu(!$("mobile-menu-toggle").classList.contains("is-open")));
-$("mobile-menu-backdrop").addEventListener("click",()=>bloomSetMobileMenu(false));
+const mobileMenuBackdrop=$("mobile-menu-backdrop");if(mobileMenuBackdrop)mobileMenuBackdrop.addEventListener("click",()=>bloomSetMobileMenu(false));
 document.querySelectorAll(".sidebar .nav").forEach(button=>button.addEventListener("click",()=>bloomSetMobileMenu(false)));
 document.addEventListener("keydown",event=>{if(event.key==="Escape")bloomSetMobileMenu(false);});
 
