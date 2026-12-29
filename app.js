@@ -29,15 +29,6 @@ window.bloomForgotPassword=async function(event){
  }catch(error){notice("Couldn't send the reset email. "+(error?.message||"Please try again."));}
  finally{if(button){button.disabled=false;button.textContent="Forgot your password?";}}
 };
-
-  notice(error?"We couldn't send the reset email: "+error.message:"Reset request sent. Check your inbox and spam folder for the password reset link.");
- }catch(error){
-  notice("Something went wrong sending the reset email. Please try again. "+(error?.message||""));
- }finally{
-  button.disabled=false;
-  button.textContent="Forgot your password?";
- }
-},true);
 $("cancel-password-reset").addEventListener("click",()=>{$("password-reset-form").classList.add("hidden");$("auth-form").classList.remove("hidden");$("signup").classList.remove("hidden");$("forgot-password").classList.remove("hidden");notice("You can sign in with your new password.");});
 $("password-reset-form").addEventListener("submit",async e=>{
  e.preventDefault();
