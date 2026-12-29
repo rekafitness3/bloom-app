@@ -266,7 +266,7 @@ html[data-theme="midnight"] .portion-edit input,html[data-theme="midnight"] .bar
 .dashboard-nutrition-card{overflow:hidden}
 .dashboard-macro-layout{display:flex;align-items:center;gap:clamp(22px,5vw,52px);padding:18px 4px 6px}
 .macro-donut{width:clamp(190px,25vw,238px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;position:relative;background:conic-gradient(#e8e2dc 0 100%);box-shadow:inset 0 0 0 1px var(--line)}
-.macro-donut:before{content:"";position:absolute;inset:15px;border-radius:50%;background:var(--card);box-shadow:0 0 0 1px var(--line)}
+.macro-donut:before{content:"";position:absolute;inset:15px;border-radius:50%;background:var(--white);box-shadow:0 0 0 1px var(--line)}
 .macro-donut-centre{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px}
 .macro-donut-centre strong{font-size:clamp(27px,4vw,36px);line-height:1.1;font-weight:750;font-variant-numeric:tabular-nums}
 .macro-donut-centre span{font-size:12px;color:var(--muted);margin-top:4px}
