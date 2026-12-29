@@ -30,7 +30,15 @@
 </div>
 <div id="app" class="shell hidden">
   <aside class="sidebar"><div class="brand"><span class="mark small">b</span>BLOOM</div><p class="eyebrow">YOUR SPACE</p>
-    <nav><button class="nav active" data-page="today">♡ Dashboard</button><button class="nav" data-page="progress">↗ Progress</button><button class="nav" data-page="habits">✳ Habits</button><button class="nav" data-page="workouts">⌁ Workouts</button><button class="nav" data-page="nutrition">◌ Nutrition</button><button class="nav" data-page="journal">✎ Journal</button><button class="nav" data-page="profile">♡ My profile</button></nav>
+    <nav>
+      <button class="nav active" data-page="today"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span></button>
+      <button class="nav" data-page="progress"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/><path d="M16 6h4v4"/></svg><span>Progress</span></button>
+      <button class="nav" data-page="habits"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.64 5.64l2.12 2.12m8.48 8.48 2.12 2.12m0-12.72-2.12 2.12m-8.48 8.48-2.12 2.12"/><circle cx="12" cy="12" r="4.5"/><path d="m10 12 1.4 1.4L14.5 10"/></svg><span>Habits</span></button>
+      <button class="nav" data-page="workouts"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8v8m12-8v8M3 10v4m18-4v4M6 12h12"/></svg><span>Workouts</span></button>
+      <button class="nav" data-page="nutrition"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0Z"/><path d="M12 3v8m0-8c-2 1-2 3 0 4m0-4c2 1 2 3 0 4"/></svg><span>Nutrition</span></button>
+      <button class="nav" data-page="journal"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8m-8 4h8"/></svg><span>Journal</span></button>
+      <button class="nav" data-page="profile"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/></svg><span>My profile</span></button>
+    </nav>
     <button id="logout" class="logout">Sign out</button>
   </aside>
   <main><header><button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button><div class="header-titles"><p class="eyebrow" id="today-date">YOUR DAY</p><h1 id="page-title">A fresh start.</h1></div><button class="avatar profile-shortcut" id="profile-shortcut" aria-label="Open profile">♡</button></header><section id="content"></section><footer>A little progress, every day <span>✿</span></footer></main>
