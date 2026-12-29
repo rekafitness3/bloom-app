@@ -735,3 +735,40 @@ html[data-theme="performance"] .theme-choice[data-theme="performance"] .swatches
 html[data-theme="performance"] .food-result,
 html[data-theme="performance"] .meal-group,
 html[data-theme="performance"] .planned-meal {background:#1b2228;color:#eef1f4;border-color:#343c44}
+
+
+/* BLOOM finishing touches: refined surfaces, gentle motion and clearer interactions. */
+:root{--radius-card:22px;--motion-fast:180ms;--motion-smooth:280ms}
+html{scroll-behavior:smooth}
+body{letter-spacing:-.012em;-webkit-font-smoothing:antialiased}
+.card{border-radius:var(--radius-card);transition:transform var(--motion-smooth) ease,border-color var(--motion-smooth) ease,box-shadow var(--motion-smooth) ease;position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(135deg,#ffffff12,transparent 42%);opacity:.55}
+.card:hover{transform:translateY(-3px);box-shadow:0 18px 42px #00000012}
+.card h2{letter-spacing:-.025em}
+.welcome{position:relative;overflow:hidden}
+.welcome::before{content:"✳";position:absolute;right:28px;bottom:-42px;font-size:170px;line-height:1;color:currentColor;opacity:.055;transform:rotate(-12deg);pointer-events:none}
+.primary,.secondary,.text-button,.nav,.theme-choice,.avatar{transition:transform var(--motion-fast) ease,background var(--motion-fast) ease,color var(--motion-fast) ease,box-shadow var(--motion-fast) ease,border-color var(--motion-fast) ease}
+.primary{box-shadow:0 5px 14px #00000012}
+.primary:hover,.secondary:hover{transform:translateY(-2px);box-shadow:0 8px 18px #00000016}
+.primary:active,.secondary:active,.nav:active{transform:scale(.98)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.form input,.form textarea,.form select,.login-card input{transition:border-color var(--motion-fast) ease,box-shadow var(--motion-fast) ease,background var(--motion-fast) ease}
+.form input:focus,.form textarea:focus,.form select:focus,.login-card input:focus{border-color:var(--pink);box-shadow:0 0 0 4px color-mix(in srgb,var(--pink) 18%,transparent);outline:0}
+.entry{transition:background var(--motion-fast) ease;padding-left:10px;padding-right:10px;border-radius:12px}
+.entry:hover{background:color-mix(in srgb,var(--blush) 28%,transparent)}
+.theme-choice{transition:transform var(--motion-fast) ease,border-color var(--motion-fast) ease,box-shadow var(--motion-fast) ease}
+.theme-choice:hover{transform:translateY(-2px);box-shadow:0 8px 20px #00000010}
+.theme-choice.selected{box-shadow:0 0 0 3px color-mix(in srgb,var(--pink) 15%,transparent)}
+.pill{font-weight:700;letter-spacing:.025em}
+.metric{font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+header{gap:16px}
+header h1{letter-spacing:-.035em}
+.avatar{border:1px solid var(--line);font-size:20px}
+.avatar:hover{transform:rotate(-8deg) scale(1.05)}
+.toast{box-shadow:0 12px 35px #0003;animation:bloom-toast-in .28s ease both;z-index:30}
+#content{animation:bloom-page-in .34s ease both}
+@keyframes bloom-page-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bloom-toast-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:721px){.sidebar{position:sticky;top:0;height:100vh;align-self:start}.sidebar nav{gap:5px}.nav{display:flex;align-items:center;gap:10px;transition:background var(--motion-fast) ease,transform var(--motion-fast) ease}.nav:hover{transform:translateX(3px)}}
+@media(max-width:720px){.card{border-radius:19px;padding:18px}.card:hover{transform:none}.welcome::before{font-size:125px;right:10px}.theme-options{gap:8px}.theme-choice{padding:11px}.login-card{border-radius:22px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
