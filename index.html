@@ -16,6 +16,15 @@
       <label>Password<input id="password" type="password" autocomplete="current-password" minlength="12" required></label>
       <div class="actions"><button class="primary" type="submit">Sign in</button><button class="secondary" id="signup" type="button">Create account</button></div>
     </form>
+    <button id="forgot-password" class="text-button forgot-password" type="button">Forgot your password?</button>
+    <form id="password-reset-form" class="hidden reset-password-form">
+      <h2>Choose a new password</h2>
+      <p class="muted">Enter a new password for your BLOOM account.</p>
+      <label>New password<input id="new-password" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label>Confirm new password<input id="confirm-password" type="password" autocomplete="new-password" minlength="8" required></label>
+      <button class="primary" type="submit">Update password</button>
+      <button id="cancel-password-reset" class="text-button" type="button">Back to sign in</button>
+    </form>
     <p id="auth-message" class="hint">First, connect your Supabase project in the setup instructions.</p>
   </section>
 </div>
