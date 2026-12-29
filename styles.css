@@ -278,3 +278,10 @@ html[data-theme="midnight"] .portion-edit input,html[data-theme="midnight"] .bar
 .macro-dot.protein{background:#D98D9C}.macro-dot.carbs{background:#D9B66F}.macro-dot.fats{background:#83A98F}
 .dashboard-macro-legend p{font-size:12px;color:var(--muted);margin:2px 0 0}
 @media(max-width:560px){.dashboard-macro-layout{gap:16px}.macro-donut{width:160px}.macro-donut:before{inset:12px}.macro-donut-centre strong{font-size:25px}.dashboard-macro-legend{gap:12px}.dashboard-macro-legend>div{font-size:12px;gap:7px}}
+
+
+.forgot-password{display:block;margin:12px auto 0;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.reset-password-form{display:grid;gap:12px;margin-top:18px;text-align:left}
+.reset-password-form h2{margin:0}
+.reset-password-form p{margin:0}
+.reset-password-form .text-button{justify-self:center}
