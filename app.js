@@ -123,6 +123,21 @@ async function loadProfile(){const metadata=user.user_metadata||{};const name=$(
 
 
 document.getElementById("profile-shortcut").addEventListener("click",()=>show("profile"));
+function bloomSetMobileMenu(open){
+ const sidebar=document.querySelector(".sidebar"),backdrop=$("mobile-menu-backdrop"),toggle=$("mobile-menu-toggle");
+ if(!sidebar||!backdrop||!toggle)return;
+ sidebar.classList.toggle("mobile-open",open);
+ backdrop.classList.toggle("active",open);
+ toggle.classList.toggle("is-open",open);
+ toggle.setAttribute("aria-expanded",String(open));
+ toggle.setAttribute("aria-label",open?"Close navigation":"Open navigation");
+ document.body.classList.toggle("menu-open",open);
+}
+$("mobile-menu-toggle").addEventListener("click",()=>bloomSetMobileMenu(!$("mobile-menu-toggle").classList.contains("is-open")));
+$("mobile-menu-backdrop").addEventListener("click",()=>bloomSetMobileMenu(false));
+document.querySelectorAll(".sidebar .nav").forEach(button=>button.addEventListener("click",()=>bloomSetMobileMenu(false)));
+document.addEventListener("keydown",event=>{if(event.key==="Escape")bloomSetMobileMenu(false);});
+
 
 
 // BLOOM nutrition diary: searchable foods, portion calculator and daily calorie target.
