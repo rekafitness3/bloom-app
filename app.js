@@ -186,7 +186,7 @@ async function bloomSearch(query){
   const response=await fetch(url,{headers:{"Accept":"application/json"}});
   if(!response.ok)throw new Error("The food database is temporarily unavailable. Please try again.");
   const data=await response.json(),words=clean.toLowerCase().split(/\\s+/).filter(Boolean);
-  let products=(data.products||[]).filter(p=>p.product_name&&p.nutriments&&p.nutriments["energy-kcal_100g"]!==undefined);
+  let products=(data.products||[]).filter(p=>p.product_name&&p.nutriments&&p.nutriments["energy-kcal_100g"]!==undefined&&p.nutriments.proteins_100g!==undefined&&p.nutriments.carbohydrates_100g!==undefined&&p.nutriments.fat_100g!==undefined);
   const score=p=>{const name=(p.product_name||"").toLowerCase(),brand=(p.brands||"").toLowerCase();return words.reduce((s,w)=>s+(name.includes(w)?3:brand.includes(w)?1:0),0);};
   products=products.filter(p=>score(p)>0).sort((a,b)=>score(b)-score(a)).slice(0,15);
   window.bloomSearchResults=products.map(p=>({name:p.product_name+(p.brands?" · "+p.brands:""),...bloomProductNutrients(p)}));
@@ -284,4 +284,125 @@ function bind(page){
  $("nutrition-goals-form").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,g={calories:Number(f.elements.namedItem("calories").value)||0};["protein","carbs","fats"].forEach(k=>g[k]=Number(f.elements.namedItem(k).value)||0);const r=await db.auth.updateUser({data:{nutrition_goals:g}});if(r.error)return toast(r.error.message);user=r.data.user;toast("Daily calorie target saved");loadMeals();});
  $("manual-meal-form").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,r=await db.from("meals").insert({user_id:user.id,meal_date:today(),name:f.elements.namedItem("name").value.trim(),meal_type:f.elements.namedItem("type").value,calories:Number(f.elements.namedItem("calories").value)||0,protein:Number(f.elements.namedItem("protein").value)||0,carbs:Number(f.elements.namedItem("carbs").value)||0,fats:Number(f.elements.namedItem("fats").value)||0,fibre:0});if(r.error)return toast(r.error.message);toast("Food added");show("nutrition");});
  $("water-add-form").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,ml=Number(f.elements.namedItem("water_ml").value)||0;if(ml<=0)return;const all={...(user.user_metadata?.bloom_water||{})},d=today();all[d]=Number(all[d]||0)+ml;const r=await db.auth.updateUser({data:{bloom_water:all}});if(r.error)return toast(r.error.message);user=r.data.user;toast("Water added");loadMeals();f.reset();});
+}
+
+// BLOOM everyday tools: calendar, measurements, workout plans, meal plans and reports.
+// Personal planning data is stored in the signed-in user's Supabase metadata.
+const bloomOriginalBind = bind;
+const bloomOriginalLoadMeals = loadMeals;
+let bloomCalendarMonth = new Date(new Date().getFullYear(),new Date().getMonth(),1);
+function bloomMeta(key,fallback){return user?.user_metadata?.[key]??fallback;}
+async function bloomSaveMeta(key,value){
+ const payload={...(user.user_metadata||{}),[key]:value};
+ const result=await db.auth.updateUser({data:payload});
+ if(result.error){toast(result.error.message);return false;}
+ user=result.data.user;return true;
+}
+function bloomDateLabel(value,opts={weekday:"short",day:"numeric",month:"short"}){return new Date(value+"T12:00:00").toLocaleDateString("en-GB",opts);}
+function bloomMonthKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");}
+function bloomNewId(){return (crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));}
+
+templates.calendar = '<div class="grid"><article class="card wide welcome"><p class="eyebrow">YOUR MONTH</p><h2>Every little win counts.</h2><p>See the days you moved, nourished yourself and checked in with your habits.</p></article><article class="card wide"><div class="calendar-head"><button type="button" class="secondary" id="calendar-prev">‹</button><h2 id="calendar-month-title"></h2><button type="button" class="secondary" id="calendar-next">›</button></div><div class="calendar-grid" id="calendar-grid"></div><div class="calendar-legend"><span><i class="cal-dot workout"></i> Workout</span><span><i class="cal-dot food"></i> Food logged</span><span><i class="cal-dot habit"></i> Habits</span></div></article><article class="card wide"><p class="eyebrow">SELECTED DAY</p><h2 id="calendar-selected-title">Choose a day</h2><div id="calendar-day-detail">Tap a date to see your activity.</div></article></div>';
+templates.measurements = '<div class="grid"><article class="card wide welcome"><p class="eyebrow">BODY PROGRESS</p><h2>Track more than the scales.</h2><p>Record measurements over time and notice changes in strength, shape and how you feel.</p></article><article class="card"><h2>New check-in</h2><form id="measurement-form" class="form"><label>Date<input type="date" name="date" required></label><label>Weight (kg)<input type="number" name="weight" min="0" step=".1" placeholder="Optional"></label><label>Waist (cm)<input type="number" name="waist" min="0" step=".1" placeholder="Optional"></label><label>Hips (cm)<input type="number" name="hips" min="0" step=".1" placeholder="Optional"></label><label>Thigh (cm)<input type="number" name="thigh" min="0" step=".1" placeholder="Optional"></label><label>Arm (cm)<input type="number" name="arm" min="0" step=".1" placeholder="Optional"></label><label>Notes<textarea name="notes" rows="2" placeholder="Energy, strength, how you feel…"></textarea></label><button class="primary">Save check-in</button></form></article><article class="card"><p class="eyebrow">YOUR HISTORY</p><h2>Measurements over time</h2><div id="measurement-history">Loading…</div></article></div>';
+templates.mealplan = '<div class="grid"><article class="card wide welcome"><p class="eyebrow">PLAN AHEAD</p><h2>A little prep makes the week easier.</h2><p>Plan meals by day, keep favourite ideas together and build a shopping list.</p></article><article class="card"><h2>Add to meal plan</h2><form id="mealplan-form" class="form"><label>Date<input type="date" name="date" required></label><label>Meal<select name="type"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></label><label>Meal or recipe<input name="name" required placeholder="e.g. Chicken pesto wraps"></label><label>Notes / ingredients<textarea name="notes" rows="3" placeholder="What you need or how to make it…"></textarea></label><button class="primary">Add to plan</button></form></article><article class="card"><p class="eyebrow">YOUR WEEK</p><h2>Planned meals</h2><div id="mealplan-list">Loading…</div></article><article class="card wide"><h2>Shopping list</h2><form id="shopping-form" class="shopping-form"><input name="item" required placeholder="Add an ingredient or household item"><button class="primary">Add item</button></form><div id="shopping-list"></div></article></div>';
+templates.reports = '<div class="grid"><article class="card wide welcome"><p class="eyebrow">YOUR CONSISTENCY</p><h2>Look how far you have come.</h2><p>A simple view of your food, movement and habits over the last week and month.</p></article><article class="card stat-card"><p class="eyebrow">WORKOUTS · 7 DAYS</p><div class="metric" id="report-week-workouts">—</div><p>sessions completed</p></article><article class="card stat-card"><p class="eyebrow">AVERAGE CALORIES · 7 DAYS</p><div class="metric" id="report-week-calories">—</div><p>per day with diary entries</p></article><article class="card stat-card"><p class="eyebrow">WORKOUTS · 30 DAYS</p><div class="metric" id="report-month-workouts">—</div><p>sessions completed</p></article><article class="card stat-card"><p class="eyebrow">HABITS · 30 DAYS</p><div class="metric" id="report-month-habits">—</div><p>completed check-ins</p></article><article class="card wide"><p class="eyebrow">LAST 30 DAYS</p><h2>Daily overview</h2><div id="report-daily-list">Loading…</div></article></div>';
+
+async function bloomLoadCalendar(){
+ const first=new Date(bloomCalendarMonth.getFullYear(),bloomCalendarMonth.getMonth(),1),last=new Date(bloomCalendarMonth.getFullYear(),bloomCalendarMonth.getMonth()+1,0);
+ $("calendar-month-title").textContent=first.toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+ const from=bloomMonthKey(first)+"-01",to=bloomMonthKey(first)+"-"+String(last.getDate()).padStart(2,"0");
+ const [w,m,h]=await Promise.all([
+  db.from("workouts").select("workout_date,workout_type").gte("workout_date",from).lte("workout_date",to),
+  db.from("meals").select("meal_date,calories").gte("meal_date",from).lte("meal_date",to),
+  db.from("habit_logs").select("completed_on,completed").gte("completed_on",from).lte("completed_on",to).eq("completed",true)
+ ]);
+ for(const r of [w,m,h])if(r.error)return toast(r.error.message);
+ const events={};const add=(d,k)=>{events[d]??={workout:0,food:0,habit:0};events[d][k]++;};
+ (w.data||[]).forEach(x=>add(x.workout_date,"workout"));(m.data||[]).forEach(x=>add(x.meal_date,"food"));(h.data||[]).forEach(x=>add(x.completed_on,"habit"));
+ const offset=(first.getDay()+6)%7,days=[];
+ for(let n=0;n<offset;n++)days.push('<span class="calendar-blank"></span>');
+ for(let n=1;n<=last.getDate();n++){
+  const d=bloomMonthKey(first)+"-"+String(n).padStart(2,"0"),e=events[d]||{workout:0,food:0,habit:0},active=d===today();
+  days.push('<button type="button" class="calendar-day '+(active?"is-today ":"")+'" data-calendar-date="'+d+'"><b>'+n+'</b><span class="calendar-dots">'+(e.workout?'<i class="cal-dot workout"></i>':"")+(e.food?'<i class="cal-dot food"></i>':"")+(e.habit?'<i class="cal-dot habit"></i>':"")+'</span></button>');
+ }
+ $("calendar-grid").innerHTML=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(x=>'<span class="calendar-weekday">'+x+'</span>').join("")+days.join("");
+ const selected=$("calendar-selected-title");selected.textContent=bloomDateLabel(today(),{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ bloomShowCalendarDay(today(),events);
+}
+async function bloomShowCalendarDay(date,events){
+ $("calendar-selected-title").textContent=bloomDateLabel(date,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ const [w,m,h]=await Promise.all([db.from("workouts").select("workout_type,duration_minutes").eq("workout_date",date),db.from("meals").select("name,calories,meal_type").eq("meal_date",date),db.from("habit_logs").select("habit_id").eq("completed_on",date).eq("completed",true)]);
+ if(w.error||m.error||h.error)return toast((w.error||m.error||h.error).message);
+ const parts=[];
+ (w.data||[]).forEach(x=>parts.push("Workout: "+esc(x.workout_type)+" · "+(x.duration_minutes||0)+" min"));
+ (m.data||[]).forEach(x=>parts.push("Food: "+esc(x.name)+" · "+Math.round(x.calories||0)+" kcal"));
+ if(h.data?.length)parts.push(h.data.length+" habit(s) completed");
+ $("calendar-day-detail").innerHTML=parts.length?parts.map(x=>'<div class="entry">'+x+'</div>').join(""):'<p>No activity logged on this day yet.</p>';
+}
+function bloomRenderMeasurements(){
+ const rows=(bloomMeta("bloom_measurements",[])||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
+ $("measurement-history").innerHTML=rows.length?rows.map(x=>'<div class="entry measurement-entry"><div><b>'+bloomDateLabel(x.date,{day:"numeric",month:"short",year:"numeric"})+'</b><small>'+["weight","waist","hips","thigh","arm"].filter(k=>x[k]!==""&&x[k]!=null).map(k=>k[0].toUpperCase()+k.slice(1)+": "+x[k]+(k==="weight"?" kg":" cm")).join(" · ")+'</small>'+(x.notes?'<small>'+esc(x.notes)+'</small>':"")+'</div><button type="button" class="text-button" data-delete-measurement="'+x.id+'">Delete</button></div>').join(""):'<p>No measurements yet. Your first check-in starts your history.</p>';
+}
+function bloomRenderMealPlan(){
+ const items=(bloomMeta("bloom_meal_plan",[])||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ $("mealplan-list").innerHTML=items.length?items.map(x=>'<div class="entry mealplan-entry"><div><b>'+bloomDateLabel(x.date,{weekday:"short",day:"numeric",month:"short"})+' · '+esc(x.type)+'</b><small>'+esc(x.name)+'</small>'+(x.notes?'<small>'+esc(x.notes)+'</small>':"")+'</div><button type="button" class="text-button" data-delete-plan="'+x.id+'">Remove</button></div>').join(""):'<p>No meals planned yet.</p>';
+ const list=bloomMeta("bloom_shopping_list",[])||[];
+ $("shopping-list").innerHTML=list.length?list.map(x=>'<label class="shopping-item"><input type="checkbox" data-shop-check="'+x.id+'" '+(x.done?"checked":"")+'><span class="'+(x.done?"is-done":"")+'">'+esc(x.name)+'</span><button type="button" class="text-button" data-delete-shop="'+x.id+'">Remove</button></label>').join(""):'<p class="empty-meal">Your shopping list is empty.</p>';
+}
+async function bloomLoadReports(){
+ const start7=new Date(Date.now()-6*86400000).toISOString().slice(0,10),start30=new Date(Date.now()-29*86400000).toISOString().slice(0,10),end=today();
+ const [w7,w30,m7,m30,h30]=await Promise.all([
+  db.from("workouts").select("workout_date").gte("workout_date",start7).lte("workout_date",end),
+  db.from("workouts").select("workout_date,workout_type").gte("workout_date",start30).lte("workout_date",end),
+  db.from("meals").select("meal_date,calories").gte("meal_date",start7).lte("meal_date",end),
+  db.from("meals").select("meal_date,calories").gte("meal_date",start30).lte("meal_date",end),
+  db.from("habit_logs").select("completed_on").gte("completed_on",start30).lte("completed_on",end).eq("completed",true)
+ ]);
+ for(const r of [w7,w30,m7,m30,h30])if(r.error)return toast(r.error.message);
+ const avgDays=new Set((m7.data||[]).map(x=>x.meal_date)).size,avg=(m7.data||[]).reduce((n,x)=>n+Number(x.calories||0),0)/(avgDays||1);
+ $("report-week-workouts").textContent=w7.data.length;$("report-week-calories").textContent=avgDays?Math.round(avg).toLocaleString("en-GB"):"—";
+ $("report-month-workouts").textContent=w30.data.length;$("report-month-habits").textContent=h30.data.length;
+ const days=Array.from({length:30},(_,i)=>{const d=new Date();d.setDate(d.getDate()-29+i);return d.toISOString().slice(0,10)});
+ $("report-daily-list").innerHTML=days.slice().reverse().map(d=>{const count=(w30.data||[]).filter(x=>x.workout_date===d).length,k=(m30.data||[]).filter(x=>x.meal_date===d).reduce((n,x)=>n+Number(x.calories||0),0);return '<div class="entry report-row"><b>'+bloomDateLabel(d,{weekday:"short",day:"numeric",month:"short"})+'</b><span>'+(count?count+" workout(s)":"—")+'</span><span>'+(k?Math.round(k).toLocaleString("en-GB")+" kcal":"No food log")+'</span></div>'}).join("");
+}
+async function bloomLoadWorkoutPlans(){
+ const plans=bloomMeta("bloom_workout_plans",[])||[];
+ const host=$("workout-plan-list");if(!host)return;
+ host.innerHTML=plans.length?plans.map(p=>'<div class="entry"><div><b>'+esc(p.name)+'</b><small>'+esc(p.type)+'</small><small>'+esc(p.exercises).replace(/\n/g," · ")+'</small></div><div class="plan-actions"><button type="button" class="text-button" data-start-plan="'+p.id+'">Log today</button><button type="button" class="text-button" data-delete-workout-plan="'+p.id+'">Delete</button></div></div>').join(""):'<p>No saved workouts yet. Create your first reusable plan.</p>';
+}
+async function bind(page){
+ bloomOriginalBind(page);
+ if(page==="calendar"){
+  $("calendar-prev").addEventListener("click",()=>{bloomCalendarMonth=new Date(bloomCalendarMonth.getFullYear(),bloomCalendarMonth.getMonth()-1,1);bloomLoadCalendar()});
+  $("calendar-next").addEventListener("click",()=>{bloomCalendarMonth=new Date(bloomCalendarMonth.getFullYear(),bloomCalendarMonth.getMonth()+1,1);bloomLoadCalendar()});
+  $("calendar-grid").addEventListener("click",e=>{const b=e.target.closest("[data-calendar-date]");if(b)bloomShowCalendarDay(b.dataset.calendarDate)});
+  bloomLoadCalendar();
+ }
+ if(page==="measurements"){
+  $("measurement-form").elements.namedItem("date").value=today();bloomRenderMeasurements();
+  $("measurement-form").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,entry={id:bloomNewId(),date:f.elements.namedItem("date").value||today(),notes:f.elements.namedItem("notes").value.trim()};["weight","waist","hips","thigh","arm"].forEach(k=>entry[k]=f.elements.namedItem(k).value);if(!["weight","waist","hips","thigh","arm"].some(k=>entry[k]!==""))return toast("Add at least one measurement.");const rows=bloomMeta("bloom_measurements",[])||[];rows.push(entry);if(await bloomSaveMeta("bloom_measurements",rows)){toast("Check-in saved");show("measurements")}});
+  $("measurement-history").addEventListener("click",async e=>{const b=e.target.closest("[data-delete-measurement]");if(!b)return;const rows=(bloomMeta("bloom_measurements",[])||[]).filter(x=>x.id!==b.dataset.deleteMeasurement);if(await bloomSaveMeta("bloom_measurements",rows)){toast("Check-in deleted");bloomRenderMeasurements()}});
+ }
+ if(page==="mealplan"){
+  $("mealplan-form").elements.namedItem("date").value=today();bloomRenderMealPlan();
+  $("mealplan-form").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,rows=bloomMeta("bloom_meal_plan",[])||[];rows.push({id:bloomNewId(),date:f.elements.namedItem("date").value,type:f.elements.namedItem("type").value,name:f.elements.namedItem("name").value.trim(),notes:f.elements.namedItem("notes").value.trim()});if(await bloomSaveMeta("bloom_meal_plan",rows)){toast("Meal added to your plan");show("mealplan")}});
+  $("mealplan-list").addEventListener("click",async e=>{const b=e.target.closest("[data-delete-plan]");if(!b)return;const rows=(bloomMeta("bloom_meal_plan",[])||[]).filter(x=>x.id!==b.dataset.deletePlan);if(await bloomSaveMeta("bloom_meal_plan",rows)){toast("Meal removed");bloomRenderMealPlan()}});
+  $("shopping-form").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,rows=bloomMeta("bloom_shopping_list",[])||[];rows.push({id:bloomNewId(),name:f.elements.namedItem("item").value.trim(),done:false});if(await bloomSaveMeta("bloom_shopping_list",rows)){f.reset();bloomRenderMealPlan()}});
+  $("shopping-list").addEventListener("change",async e=>{const c=e.target.closest("[data-shop-check]");if(!c)return;const rows=(bloomMeta("bloom_shopping_list",[])||[]).map(x=>x.id===c.dataset.shopCheck?{...x,done:c.checked}:x);if(await bloomSaveMeta("bloom_shopping_list",rows))bloomRenderMealPlan()});
+  $("shopping-list").addEventListener("click",async e=>{const b=e.target.closest("[data-delete-shop]");if(!b)return;const rows=(bloomMeta("bloom_shopping_list",[])||[]).filter(x=>x.id!==b.dataset.deleteShop);if(await bloomSaveMeta("bloom_shopping_list",rows))bloomRenderMealPlan()});
+ }
+ if(page==="reports")bloomLoadReports();
+ if(page==="workouts"){
+  const card=document.createElement("article");card.className="card wide workout-planner-card";card.innerHTML='<p class="eyebrow">YOUR REUSABLE ROUTINES</p><h2>Workout planner</h2><p>Save sessions you repeat, then log them to your workout diary whenever you complete them.</p><form id="workout-plan-form" class="form"><label>Plan name<input name="name" required placeholder="e.g. Glutes & hamstrings"></label><label>Workout type<select name="type"><option>Upper body</option><option>Lower body</option><option>Glutes</option><option>Cardio</option><option>Full body</option><option>Abs</option><option>Active recovery</option></select></label><label>Exercises<textarea name="exercises" rows="4" required placeholder="Hip thrust — 4 × 10&#10;Romanian deadlift — 3 × 12"></textarea></label><button class="primary">Save workout plan</button></form><div id="workout-plan-list"></div>';
+  $("content").querySelector(".grid")?.append(card);bloomLoadWorkoutPlans();
+  $("workout-plan-form").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,rows=bloomMeta("bloom_workout_plans",[])||[];rows.push({id:bloomNewId(),name:f.elements.namedItem("name").value.trim(),type:f.elements.namedItem("type").value,exercises:f.elements.namedItem("exercises").value.trim()});if(await bloomSaveMeta("bloom_workout_plans",rows)){toast("Workout plan saved");bloomLoadWorkoutPlans()}});
+  $("workout-plan-list").addEventListener("click",async e=>{const start=e.target.closest("[data-start-plan]"),del=e.target.closest("[data-delete-workout-plan]");let rows=bloomMeta("bloom_workout_plans",[])||[];if(del){rows=rows.filter(x=>x.id!==del.dataset.deleteWorkoutPlan);if(await bloomSaveMeta("bloom_workout_plans",rows)){toast("Plan deleted");bloomLoadWorkoutPlans()}return;}if(start){const p=rows.find(x=>x.id===start.dataset.startPlan);if(!p)return;const r=await db.from("workouts").insert({user_id:user.id,workout_date:today(),workout_type:p.type,duration_minutes:0,notes:p.name+"\n"+p.exercises});if(r.error)return toast(r.error.message);toast("Workout added to your diary");loadWorkouts()}});
+ }
+}
+const bloomBaseShow=show;
+function show(page){
+ bloomBaseShow(page);
+ const titles={calendar:"Your calendar.",measurements:"Your measurements.",mealplan:"Plan your meals.",reports:"Your reports."};
+ if(titles[page])$("page-title").textContent=titles[page];
+ if(page==="calendar"||page==="measurements"||page==="mealplan"||page==="reports"||page==="workouts")bind(page);
 }
