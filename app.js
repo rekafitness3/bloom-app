@@ -183,13 +183,13 @@ async function bloomSearch(query){
  if(button){button.disabled=true;button.textContent="Searching…";}
  try{
   const fields="product_name,generic_name,brands,nutriments,code,lang,languages_tags,countries_tags,quantity,serving_size,complete,completeness,unique_scans_n,scans_n,last_modified_t";
-  const words=clean.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").split(/[^a-z0-9]+/).filter(Boolean);
+  const requestedAldi=/\\baldi\\b/i.test(clean);\n  const searchText=clean.replace(/\\baldi\\b/ig,"").trim()||clean;\n  const words=searchText.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").split(/[^a-z0-9]+/).filter(Boolean);
   const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(clean)+"&search_simple=1&action=process&json=1&page_size=100&page=1&lc=en&fields="+fields;
   const response=await fetch(url,{headers:{"Accept":"application/json"}});
   if(!response.ok)throw new Error("The food database is temporarily unavailable. Please try again.");
   const data=await response.json();
   const hasValue=v=>v!==undefined&&v!==null&&v!==""&&Number.isFinite(Number(v));
-  const products=(data.products||[]).map(p=>{
+  const products=allProducts.map(p=>{
    const n=p.nutriments||{};
    const name=(p.product_name||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
    const generic=(p.generic_name||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
@@ -200,7 +200,7 @@ async function bloomSearch(query){
    const uk=(p.countries_tags||[]).some(x=>/united-kingdom|en:gb|en:uk/.test(x));
    const english=(p.lang==="en"||(p.languages_tags||[]).includes("en:english")||(p.languages_tags||[]).includes("en"));
    const phrase=name.includes(clean.toLowerCase());
-   const score=(phrase?100:0)+(name.startsWith(clean.toLowerCase())?30:0)+matched*10+(generic.includes(clean.toLowerCase())?8:0)+(uk?4:0)+(english?2:0)+Number(p.completeness||0);
+   const score=(phrase?100:0)+(name.startsWith(searchText.toLowerCase())?30:0)+matched*10+(generic.includes(searchText.toLowerCase())?8:0)+(requestedAldi&&brand.includes("aldi")?60:0)+(brand.includes("aldi")?3:0)+(uk?4:0)+(english?2:0)+Number(p.completeness||0);
    return {p,score,complete,allWordsMatch};
   }).filter(x=>x.complete&&x.allWordsMatch&&x.p.product_name)
    .sort((a,b)=>b.score-a.score||Number(b.p.unique_scans_n||b.p.scans_n||0)-Number(a.p.unique_scans_n||a.p.scans_n||0))
@@ -208,10 +208,10 @@ async function bloomSearch(query){
   window.bloomSearchResults=products.map(p=>({name:p.product_name+(p.brands?" · "+p.brands:""),...bloomProductNutrients(p)}));
   if(!products.length){
    status.textContent="No reliable matches found for “"+clean+"”. Try a slightly shorter food name, or enter the nutrition from the packaging.";
-   results.innerHTML='<div class="food-empty"><b>No close matches found</b><span>We have filtered out loosely related products rather than showing you random foods. Try “chicken”, “chicken breast fillet” or scan a barcode.</span></div>';
+   results.innerHTML='<div class="food-empty"><b>No close matches found</b><span>Try “toast”, “wholemeal toast”, “chicken”, “chicken breast”, or “Aldi chicken”. We search more results before showing matches.</span></div>';
    return;
   }
-  status.textContent=products.length+" close matches · results must contain all the words in your search and have complete calorie and macro values per 100g.";
+  status.textContent=products.length+" close matches · showing close matches from up to 300 products. Search “Aldi chicken” to focus on Aldi products.";
   results.innerHTML=products.map((p,i)=>{const n=bloomProductNutrients(p);return '<button type="button" class="food-result" data-food-index="'+i+'"><span class="food-result-main"><b>'+esc(p.product_name)+'</b><small>'+esc(p.brands||p.generic_name||"Food database entry")+'</small><em>Protein '+bloomFmt(n.protein)+'g · Carbs '+bloomFmt(n.carbs)+'g · Fat '+bloomFmt(n.fats)+'g</em></span><strong>'+Math.round(n.calories)+'<small>kcal / 100g</small><span class="food-result-arrow">›</span></strong></button>';}).join("");
  }catch(e){status.textContent=e.message+" You can still enter the food manually.";results.innerHTML='<div class="food-empty"><b>Search could not load</b><span>Check your connection or use manual food entry.</span></div>';}
  finally{if(button){button.disabled=false;button.textContent="Search foods";}}
