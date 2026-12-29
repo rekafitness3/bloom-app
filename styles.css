@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap');
 :root{--cream:#fbf7f2;--blush:#f2e2df;--pink:#d8b6b2;--brown:#60463f;--ink:#493a35;--muted:#95847d;--line:#eadfd9;--white:#fffdfb;--shadow:0 12px 35px #75564b12}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:'DM Sans',sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}
@@ -586,7 +587,6 @@ html[data-theme="midnight"] .scanner-live{background:#344c3a;color:#e6f2e7}
 @media(max-width:560px){.challenge-stat-grid{gap:6px}.challenge-stat-grid>div{padding:10px}.challenge-stat-grid strong{font-size:1.3rem}.challenge-history{grid-template-columns:repeat(7,minmax(0,1fr))}}
 
 /* BLOOM premium wellness studio visual refresh */
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap');
 :root{--accent:#b9857d;--accent-strong:#815b55;--surface-soft:#f4ebe6;--surface-raised:#fffefa;--gold:#b89b67}
 :root[data-theme="espresso"]{--cream:#eee6d9;--blush:#d8c8b4;--pink:#b89b67;--brown:#4d342a;--ink:#382a24;--muted:#8b786a;--line:#ded1c1;--white:#f8f3eb;--shadow:0 16px 42px #4d342a16;--accent:#a1845a;--accent-strong:#654733;--surface-soft:#e8ddce;--surface-raised:#fbf7ef;--gold:#b89b67}
 :root[data-theme="performance"]{--cream:#e8e9e4;--blush:#d4d9cc;--pink:#a6bd72;--brown:#303832;--ink:#252c28;--muted:#737d75;--line:#d1d6ce;--white:#f8f9f5;--shadow:0 16px 42px #20292312;--accent:#8ea85d;--accent-strong:#526a36;--surface-soft:#e1e6dc;--surface-raised:#ffffff;--gold:#91a96a}
