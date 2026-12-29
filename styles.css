@@ -569,3 +569,18 @@ html[data-theme="midnight"] .scanner-live{background:#344c3a;color:#e6f2e7}
 .shopping-item button{flex-shrink:0}
 @media(max-width:850px){.meal-planner-layout{grid-template-columns:1fr}}
 @media(max-width:560px){.meal-planner-page{gap:15px}.meal-planner-layout{gap:15px}.planned-meal{flex-direction:column}.planned-meal-actions{flex-direction:row;align-items:center}.meal-week-controls>*{flex:1}.shopping-actions>*{flex:1}}
+
+/* Challenge and wellbeing expansion */
+.challenge-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.challenge-stat-grid>div{background:var(--soft,var(--blush));border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.challenge-stat-grid strong{font-size:1.65rem;color:var(--ink)}
+.challenge-stat-grid small{font-size:.75rem;color:var(--muted)}
+.challenge-task-list{display:grid;gap:10px;margin-top:14px}
+.challenge-task{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:13px;background:var(--white);cursor:pointer}
+.challenge-task input{width:19px;height:19px;accent-color:var(--accent,var(--pink));flex-shrink:0}
+.challenge-task:has(input:checked) span{text-decoration:line-through;opacity:.65}
+.challenge-history{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px}
+.challenge-calendar-day{aspect-ratio:1;display:grid;place-items:center;border-radius:9px;background:var(--blush);font-size:.75rem;color:var(--muted)}
+.challenge-calendar-day.is-complete{background:#dce9dc;color:#355d3d;font-weight:700}
+.challenge-calendar-day.is-today{outline:2px solid var(--brown);outline-offset:2px}
+@media(max-width:560px){.challenge-stat-grid{gap:6px}.challenge-stat-grid>div{padding:10px}.challenge-stat-grid strong{font-size:1.3rem}.challenge-history{grid-template-columns:repeat(7,minmax(0,1fr))}}
