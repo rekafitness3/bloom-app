@@ -61,137 +61,56 @@ async function loadProfile(){const metadata=user.user_metadata||{};const name=$(
 document.getElementById("profile-shortcut").addEventListener("click",()=>show("profile"));
 
 
-// BLOOM nutrition upgrade: daily targets, food library and macro-aware diary.
-templates.nutrition = `
-<div class="grid">
-  <article class="card wide welcome">
-    <p class="eyebrow">YOUR DAILY NUTRITION</p>
-    <h2>Fuel your day, your way.</h2>
-    <p>Track what you eat, keep an eye on your macros and build your own saved food library.</p>
-  </article>
-  <article class="card wide">
-    <div class="card-heading"><div><p class="eyebrow">DAILY INTAKE</p><h2>Today's nutrition</h2></div><span class="pill" id="nutrition-date"></span></div>
-    <div class="metric" id="cal-total">0 kcal</div>
-    <p id="cal-remaining">Set a calorie goal to see your daily progress.</p>
-    <div class="week-track"><i id="cal-progress" style="width:0%"></i></div>
-    <div id="macro-summary" class="nutrition-macros"></div>
-  </article>
-  <article class="card">
-    <p class="eyebrow">HYDRATION</p><h2>Water tracker</h2>
-    <div class="metric" id="water-total">0.00 L</div>
-    <p>Log your water throughout the day.</p>
-    <div class="week-track"><i id="water-progress" style="width:0%"></i></div>
-    <form id="water-add-form" class="form">
-      <label>Add water (ml)<input name="water_ml" type="number" min="1" step="50" placeholder="e.g. 250" required></label>
-      <button class="primary">Add water</button>
-    </form>
-  </article>
-  <article class="card">
-    <p class="eyebrow">YOUR TARGETS</p><h2>Daily goals</h2>
-    <form id="nutrition-goals-form" class="form">
-      <label>Calories (kcal)<input name="calories" type="number" min="0" required></label>
-      <label>Protein (g)<input name="protein" type="number" min="0" required></label>
-      <label>Carbs (g)<input name="carbs" type="number" min="0" required></label>
-      <label>Fat (g)<input name="fats" type="number" min="0" required></label>
-      <label>Fibre (g)<input name="fibre" type="number" min="0" required></label>
-      <button class="primary">Save daily goals</button>
-    </form>
-  </article>
-  <article class="card">
-    <p class="eyebrow">ADD TO YOUR DIARY</p><h2>Log food</h2>
-    <form id="meal-form" class="form">
-      <label>Food / meal name<input name="name" required placeholder="e.g. Chicken, rice and vegetables"></label>
-      <label>Meal type<select name="type"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></label>
-      <label>Calories<input name="calories" type="number" min="0" required></label>
-      <label>Protein (g)<input name="protein" type="number" min="0" step=".1"></label>
-      <label>Carbs (g)<input name="carbs" type="number" min="0" step=".1"></label>
-      <label>Fat (g)<input name="fats" type="number" min="0" step=".1"></label>
-      <label>Fibre (g)<input name="fibre" type="number" min="0" step=".1"></label>
-      <button class="primary">Add to today's diary</button>
-    </form>
-  </article>
-  <article class="card wide">
-    <div class="card-heading"><div><p class="eyebrow">YOUR FOOD LIBRARY</p><h2>Saved foods</h2></div></div>
-    <p>Save foods you eat often, then add them to your diary without typing the nutrition again.</p>
-    <form id="saved-food-form" class="form">
-      <label>Food name<input name="food_name" required placeholder="e.g. 0% Greek yoghurt"></label>
-      <label>Calories per serving<input name="food_calories" type="number" min="0" required></label>
-      <label>Protein (g)<input name="food_protein" type="number" min="0" step=".1"></label>
-      <label>Carbs (g)<input name="food_carbs" type="number" min="0" step=".1"></label>
-      <label>Fat (g)<input name="food_fats" type="number" min="0" step=".1"></label>
-      <label>Fibre (g)<input name="food_fibre" type="number" min="0" step=".1"></label>
-      <button class="primary">Save food</button>
-    </form>
-    <div id="saved-food-list">Loading saved foods…</div>
-  </article>
-  <article class="card wide">
-    <p class="eyebrow">FOOD DIARY</p><h2>Today's meals</h2>
-    <div id="meal-list">Loading…</div>
-  </article>
-</div>`;
+// BLOOM nutrition diary: searchable foods, portion calculator and daily calorie target.
+templates.nutrition = '<div class="nutrition-page">'+
+'<section class="card nutrition-hero"><div class="nutrition-hero-top"><div><p class="eyebrow">YOUR DAILY FOOD DIARY</p><h2>Eat well. Track simply.</h2><p>Choose foods, set your portions and watch your daily totals update.</p></div><div class="nutrition-date" id="nutrition-date"></div></div>'+
+'<div class="nutrition-calorie-row"><div><span class="eyebrow">CALORIES EATEN</span><div class="nutrition-big-number" id="cal-total">0</div><span class="nutrition-unit">kcal today</span></div><div class="nutrition-goal-display"><span class="eyebrow">DAILY TARGET</span><strong id="cal-goal-display">Not set</strong><span id="cal-remaining">Set your daily target below</span></div></div><div class="nutrition-progress"><i id="cal-progress" style="width:0%"></i></div><div id="macro-summary" class="nutrition-macros"></div></section>'+
+'<section class="nutrition-columns"><article class="card nutrition-add-card"><p class="eyebrow">ADD WHAT YOU HAVE EATEN</p><h2>Find a food</h2><p>Search foods, then enter the amount you actually ate.</p><form id="food-search-form" class="nutrition-search"><input name="query" placeholder="Search e.g. oats, yoghurt, chicken" required><button class="primary">Search foods</button></form><div id="food-search-status" class="nutrition-hint">Food data from Open Food Facts. Check product labels where possible.</div><div id="food-search-results" class="food-results"></div>'+
+'<div id="portion-panel" class="portion-panel hidden"><div class="selected-food"><div><span class="eyebrow">SELECTED FOOD</span><h3 id="selected-food-name"></h3><small>Nutrition calculated from values per 100g</small></div><button type="button" class="text-button" id="change-food">Change</button></div><label class="portion-label">How much did you eat?<div class="portion-input-row"><input id="portion-grams" type="number" min="1" value="100"><span>grams</span></div></label><label class="meal-type-label">Add to<select id="portion-meal-type"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></label><div id="portion-nutrition" class="portion-nutrition"></div><button type="button" class="primary" id="add-selected-food">Add portion to diary</button></div>'+
+'<details class="manual-food-details"><summary>Cannot find your food? Enter it manually</summary><form id="manual-meal-form" class="manual-food-grid"><label>Food name<input name="name" required placeholder="e.g. Homemade chicken wrap"></label><label>Calories for amount eaten<input name="calories" type="number" min="0" required></label><label>Protein (g)<input name="protein" type="number" min="0" step=".1"></label><label>Carbs (g)<input name="carbs" type="number" min="0" step=".1"></label><label>Fat (g)<input name="fats" type="number" min="0" step=".1"></label><label>Fibre (g)<input name="fibre" type="number" min="0" step=".1"></label><label>Meal<select name="type"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></label><button class="primary">Add food</button></form></details></article>'+
+'<article class="card nutrition-goal-card"><p class="eyebrow">YOUR DAILY TARGET</p><h2>How much do you want to eat a day?</h2><p>Set your calorie target here. Change it whenever you need.</p><form id="nutrition-goals-form" class="goal-form"><label>Daily calories (kcal)<input name="calories" type="number" min="1" placeholder="e.g. 2000" required></label><details><summary>Optional macro targets</summary><div class="goal-macros"><label>Protein (g)<input name="protein" type="number" min="0" step=".1"></label><label>Carbs (g)<input name="carbs" type="number" min="0" step=".1"></label><label>Fat (g)<input name="fats" type="number" min="0" step=".1"></label><label>Fibre (g)<input name="fibre" type="number" min="0" step=".1"></label></div></details><button class="secondary">Save daily target</button></form></article></section>'+
+'<section class="card nutrition-diary-card"><div class="card-heading"><div><p class="eyebrow">YOUR DAY AT A GLANCE</p><h2>Food diary</h2></div><span class="pill" id="diary-item-count">0 foods</span></div><div id="meal-list" class="meal-groups"></div></section>'+
+'<section class="card water-card"><div><p class="eyebrow">HYDRATION</p><h2>Water today</h2><strong id="water-total">0.00 L</strong><div class="nutrition-progress"><i id="water-progress" style="width:0%"></i></div></div><form id="water-add-form" class="water-add-form"><label>Add water (ml)<input name="water_ml" type="number" min="1" placeholder="250" required></label><button class="secondary">Add water</button></form></section></div>';
 
-let bloomFoodCache = [];
-let bloomNutritionTotals = {calories:0,protein:0,carbs:0,fats:0,fibre:0};
+let bloomSelectedFood = null;
 const bloomNutrients = ["calories","protein","carbs","fats","fibre"];
 function bloomNutritionGoals(){return Object.assign({calories:0,protein:0,carbs:0,fats:0,fibre:0},user?.user_metadata?.nutrition_goals||{});}
+function bloomProductNutrients(p){const n=p.nutriments||{};return {calories:Number(n["energy-kcal_100g"]??(Number(n["energy-kj_100g"]||0)/4.184))||0,protein:Number(n.proteins_100g)||0,carbs:Number(n.carbohydrates_100g)||0,fats:Number(n.fat_100g)||0,fibre:Number(n.fiber_100g??n.fibres_100g)||0};}
+function bloomPortion(food,grams){const f=grams/100;return Object.fromEntries(bloomNutrients.map(k=>[k,(Number(food[k])||0)*f]));}
+function bloomFmt(n){return (Math.round(Number(n||0)*10)/10).toLocaleString("en-GB");}
 async function loadMeals(){
-  const date=today();
-  const {data:mealsData,error}=await db.from("meals").select("*").eq("meal_date",date).order("created_at");
-  if(error)return toast(error.message);
-  const meals=mealsData||[];
-  bloomFoodCache=Array.isArray(user.user_metadata?.bloom_saved_foods)?user.user_metadata.bloom_saved_foods:[];
-  bloomNutritionTotals={calories:0,protein:0,carbs:0,fats:0,fibre:0};
-  meals.forEach(m=>bloomNutrients.forEach(k=>bloomNutritionTotals[k]+=Number(m[k]||0)));
-  const goals=bloomNutritionGoals();
-  $("nutrition-date").textContent=new Date(date+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
-  $("cal-total").textContent=Math.round(bloomNutritionTotals.calories).toLocaleString()+" kcal";
-  const remaining=Number(goals.calories)-bloomNutritionTotals.calories;
-  $("cal-remaining").textContent=Number(goals.calories)>0?(remaining>=0?remaining.toLocaleString()+" kcal remaining of "+Number(goals.calories).toLocaleString():Math.abs(remaining).toLocaleString()+" kcal over your goal"):"Add your own calorie goal below to track your daily progress.";
-  $("cal-progress").style.width=Math.min(100,goals.calories>0?bloomNutritionTotals.calories/goals.calories*100:0)+"%";
-  $("macro-summary").innerHTML=[["Protein","protein"],["Carbs","carbs"],["Fat","fats"],["Fibre","fibre"]].map(([label,key])=>'<div class="macro-item"><b>'+Math.round(bloomNutritionTotals[key]*10)/10+'g</b><span>'+label+' / '+(Number(goals[key])>0?Number(goals[key])+"g goal":"goal not set")+'</span><div class="week-track"><i style="width:'+Math.min(100,goals[key]>0?bloomNutritionTotals[key]/goals[key]*100:0)+'%"></i></div></div>').join("");
-  $("meal-list").innerHTML=meals.map(m=>'<div class="entry"><span><b>'+esc(m.meal_type)+'</b><br>'+esc(m.name)+'<br><small>'+Math.round(Number(m.protein||0))+'g protein · '+Math.round(Number(m.carbs||0))+'g carbs · '+Math.round(Number(m.fats||0))+'g fat</small></span><b>'+Number(m.calories||0).toLocaleString()+' kcal</b></div>').join("")||"<p>No food logged today yet. Add your first meal above.</p>";
-  $("saved-food-list").innerHTML=bloomFoodCache.map((f,i)=>'<div class="entry"><span><b>'+esc(f.name)+'</b><br><small>'+Number(f.calories||0)+' kcal · '+Number(f.protein||0)+'g protein · '+Number(f.carbs||0)+'g carbs · '+Number(f.fats||0)+'g fat</small></span><button type="button" class="secondary saved-food-add" data-food-id="'+i+'">Add to diary</button></div>').join("")||"<p>Your saved foods will appear here.</p>";
-  const form=$("nutrition-goals-form"),current=bloomNutritionGoals();
-  if(form)bloomNutrients.forEach(k=>{form.elements.namedItem(k).value=current[k]||""});
-  const water=Number(user.user_metadata?.bloom_water?.[date]||0);
-  if($("water-total"))$("water-total").textContent=(water/1000).toFixed(2)+" L";
-  if($("water-progress"))$("water-progress").style.width=Math.min(100,water/2000*100)+"%";
+ const date=today(),r=await db.from("meals").select("*").eq("meal_date",date).order("created_at");if(r.error)return toast(r.error.message);
+ const meals=r.data||[],totals={calories:0,protein:0,carbs:0,fats:0,fibre:0},goals=bloomNutritionGoals();
+ meals.forEach(m=>bloomNutrients.forEach(k=>totals[k]+=Number(m[k]||0)));
+ const target=Number(goals.calories)||0;
+ $("nutrition-date").textContent=new Date(date+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+ $("cal-total").textContent=Math.round(totals.calories).toLocaleString("en-GB");$("cal-goal-display").textContent=target?target.toLocaleString("en-GB")+" kcal":"Not set";
+ $("cal-remaining").textContent=target?(target>=totals.calories?Math.round(target-totals.calories).toLocaleString("en-GB")+" kcal left":Math.round(totals.calories-target).toLocaleString("en-GB")+" kcal over target"):"Add your daily calorie target";
+ $("cal-progress").style.width=Math.min(100,target?totals.calories/target*100:0)+"%";
+ $("macro-summary").innerHTML=[["Protein","protein"],["Carbs","carbs"],["Fat","fats"],["Fibre","fibre"]].map(([l,k])=>'<div class="macro-item"><b>'+bloomFmt(totals[k])+'g</b><span>'+l+(goals[k]?' / '+bloomFmt(goals[k])+'g':'')+'</span>'+(goals[k]?'<div class="week-track"><i style="width:'+Math.min(100,totals[k]/goals[k]*100)+'%"></i></div>':'')+'</div>').join("");
+ $("meal-list").innerHTML=["Breakfast","Lunch","Dinner","Snack"].map(type=>{const items=meals.filter(m=>(m.meal_type||"Snack").toLowerCase()===type.toLowerCase());return '<div class="meal-group"><div class="meal-group-heading"><h3>'+type+'</h3><span>'+items.reduce((n,m)=>n+Number(m.calories||0),0).toLocaleString("en-GB")+' kcal</span></div>'+(items.map(m=>'<div class="meal-entry"><div><b>'+esc(m.name)+'</b><small>'+bloomFmt(m.protein)+'g protein · '+bloomFmt(m.carbs)+'g carbs · '+bloomFmt(m.fats)+'g fat</small></div><strong>'+Math.round(Number(m.calories||0)).toLocaleString("en-GB")+' kcal</strong></div>').join("")||'<p class="empty-meal">Nothing added yet</p>')+'</div>'}).join("");
+ $("diary-item-count").textContent=meals.length+" "+(meals.length===1?"food":"foods");
+ const f=$("nutrition-goals-form");f.elements.namedItem("calories").value=goals.calories||"";["protein","carbs","fats","fibre"].forEach(k=>f.elements.namedItem(k).value=goals[k]||"");
+ const water=Number(user.user_metadata?.bloom_water?.[date]||0);$("water-total").textContent=(water/1000).toFixed(2)+" L";$("water-progress").style.width=Math.min(100,water/2000*100)+"%";
+}
+function bloomUpdatePortion(){if(!bloomSelectedFood)return;const v=bloomPortion(bloomSelectedFood,Math.max(1,Number($("portion-grams").value)||100));$("portion-nutrition").innerHTML=[["kcal",Math.round(v.calories)],["protein",bloomFmt(v.protein)+"g"],["carbs",bloomFmt(v.carbs)+"g"],["fat",bloomFmt(v.fats)+"g"],["fibre",bloomFmt(v.fibre)+"g"]].map(x=>'<div><b>'+x[1]+'</b><small>'+x[0]+'</small></div>').join("");}
+async function bloomSearch(query){
+ $("food-search-status").textContent="Searching food database…";$("food-search-results").innerHTML="";
+ try{const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(query)+"&search_simple=1&action=process&json=1&page_size=12&fields=product_name,brands,nutriments,code";
+ const response=await fetch(url,{headers:{"Accept":"application/json"}});if(!response.ok)throw new Error("Food search is unavailable right now.");
+ const data=await response.json(),products=(data.products||[]).filter(p=>p.product_name&&p.nutriments&&p.nutriments["energy-kcal_100g"]!==undefined);
+ window.bloomSearchResults=products.map(p=>({name:p.product_name+(p.brands?" · "+p.brands:""),...bloomProductNutrients(p)}));
+ $("food-search-status").textContent=products.length?"Choose a food, then enter the amount you ate.":"No results found. Try another search or enter it manually.";
+ $("food-search-results").innerHTML=products.map((p,i)=>'<button type="button" class="food-result" data-food-index="'+i+'"><span><b>'+esc(p.product_name)+'</b><small>'+esc(p.brands||"")+'</small></span><strong>'+Math.round(bloomProductNutrients(p).calories)+' kcal<small>per 100g</small></strong></button>').join("");
+ }catch(e){$("food-search-status").textContent=e.message+" You can still add food manually.";}
 }
 function bind(page){
-  if(page!=="nutrition"){
-    const forms={habits:["habit-form",async f=>db.from("habits").insert({user_id:user.id,name:f.elements.namedItem("name").value.trim(),icon:f.elements.namedItem("icon").value.trim()})],workouts:["workout-form",async f=>db.from("workouts").insert({user_id:user.id,workout_date:today(),workout_type:f.elements.namedItem("type").value,duration_minutes:Number(f.elements.namedItem("duration").value)||0,notes:f.elements.namedItem("notes").value})],journal:["journal-form",async f=>db.from("journal_entries").insert({user_id:user.id,entry_date:today(),title:f.elements.namedItem("title").value,content:f.elements.namedItem("content").value})]};
-    if(!forms[page])return;const [id,save]=forms[page];
-    $(id).addEventListener("submit",async e=>{e.preventDefault();const result=await save(e.currentTarget);if(result.error)return toast(result.error.message);toast("Saved to your BLOOM space");show(page)});
-    return;
-  }
-  $("nutrition-goals-form").addEventListener("submit",async e=>{
-    e.preventDefault();const f=e.currentTarget,goals={};
-    bloomNutrients.forEach(k=>goals[k]=Number(f.elements.namedItem(k).value)||0);
-    const {data,error}=await db.auth.updateUser({data:{nutrition_goals:goals}});
-    if(error)return toast(error.message);user=data.user;toast("Daily nutrition goals saved");loadMeals();
-  });
-  $("meal-form").addEventListener("submit",async e=>{
-    e.preventDefault();const f=e.currentTarget;
-    const result=await db.from("meals").insert({user_id:user.id,meal_date:today(),name:f.elements.namedItem("name").value.trim(),meal_type:f.elements.namedItem("type").value,calories:Number(f.elements.namedItem("calories").value)||0,protein:Number(f.elements.namedItem("protein").value)||0,carbs:Number(f.elements.namedItem("carbs").value)||0,fats:Number(f.elements.namedItem("fats").value)||0,fibre:Number(f.elements.namedItem("fibre").value)||0});
-    if(result.error)return toast(result.error.message);toast("Food added to today's diary");show("nutrition");
-  });
-  $("saved-food-form").addEventListener("submit",async e=>{
-    e.preventDefault();const f=e.currentTarget;
-    const food={name:f.elements.namedItem("food_name").value.trim(),calories:Number(f.elements.namedItem("food_calories").value)||0,protein:Number(f.elements.namedItem("food_protein").value)||0,carbs:Number(f.elements.namedItem("food_carbs").value)||0,fats:Number(f.elements.namedItem("food_fats").value)||0,fibre:Number(f.elements.namedItem("food_fibre").value)||0};
-    const foods=[...(user.user_metadata?.bloom_saved_foods||[]),food];
-    const {data,error}=await db.auth.updateUser({data:{bloom_saved_foods:foods}});
-    if(error)return toast(error.message);user=data.user;toast("Food saved to your library");show("nutrition");
-  });
-  $("saved-food-list").addEventListener("click",async e=>{
-    const button=e.target.closest(".saved-food-add");if(!button)return;
-    const food=bloomFoodCache[Number(button.dataset.foodId)];if(!food)return;
-    const result=await db.from("meals").insert({user_id:user.id,meal_date:today(),name:food.name,meal_type:"Snack",calories:Number(food.calories)||0,protein:Number(food.protein)||0,carbs:Number(food.carbs)||0,fats:Number(food.fats)||0,fibre:Number(food.fibre)||0});
-    if(result.error)return toast(result.error.message);toast("Saved food added to diary");loadMeals();
-  });
-  $("water-add-form").addEventListener("submit",async e=>{
-    e.preventDefault();const ml=Number(e.currentTarget.elements.namedItem("water_ml").value)||0;if(ml<=0)return;
-    const all={...(user.user_metadata?.bloom_water||{})},date=today();all[date]=Number(all[date]||0)+ml;
-    const {data,error}=await db.auth.updateUser({data:{bloom_water:all}});
-    if(error)return toast(error.message);user=data.user;toast("Water added");loadMeals();e.currentTarget.reset();
-  });
+ if(page!=="nutrition"){const forms={habits:["habit-form",async f=>db.from("habits").insert({user_id:user.id,name:f.elements.namedItem("name").value.trim(),icon:f.elements.namedItem("icon").value.trim()})],workouts:["workout-form",async f=>db.from("workouts").insert({user_id:user.id,workout_date:today(),workout_type:f.elements.namedItem("type").value,duration_minutes:Number(f.elements.namedItem("duration").value)||0,notes:f.elements.namedItem("notes").value})],journal:["journal-form",async f=>db.from("journal_entries").insert({user_id:user.id,entry_date:today(),title:f.elements.namedItem("title").value,content:f.elements.namedItem("content").value})]};if(!forms[page])return;const [id,save]=forms[page];$(id).addEventListener("submit",async e=>{e.preventDefault();const r=await save(e.currentTarget);if(r.error)return toast(r.error.message);toast("Saved to your BLOOM space");show(page)});return;}
+ $("food-search-form").addEventListener("submit",e=>{e.preventDefault();bloomSearch(e.currentTarget.elements.namedItem("query").value.trim());});
+ $("food-search-results").addEventListener("click",e=>{const b=e.target.closest("[data-food-index]");if(!b)return;bloomSelectedFood=window.bloomSearchResults?.[Number(b.dataset.foodIndex)];if(!bloomSelectedFood)return;$("selected-food-name").textContent=bloomSelectedFood.name;$("portion-grams").value=100;$("portion-panel").classList.remove("hidden");bloomUpdatePortion();});
+ $("portion-grams").addEventListener("input",bloomUpdatePortion);$("change-food").addEventListener("click",()=>{$("portion-panel").classList.add("hidden");bloomSelectedFood=null;});
+ $("add-selected-food").addEventListener("click",async()=>{if(!bloomSelectedFood)return;const grams=Math.max(1,Number($("portion-grams").value)||100),v=bloomPortion(bloomSelectedFood,grams),r=await db.from("meals").insert({user_id:user.id,meal_date:today(),name:bloomSelectedFood.name+" · "+bloomFmt(grams)+"g",meal_type:$("portion-meal-type").value,calories:Math.round(v.calories),protein:v.protein,carbs:v.carbs,fats:v.fats,fibre:v.fibre});if(r.error)return toast(r.error.message);toast("Portion added to diary");bloomSelectedFood=null;show("nutrition");});
+ $("nutrition-goals-form").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,g={calories:Number(f.elements.namedItem("calories").value)||0};["protein","carbs","fats","fibre"].forEach(k=>g[k]=Number(f.elements.namedItem(k).value)||0);const r=await db.auth.updateUser({data:{nutrition_goals:g}});if(r.error)return toast(r.error.message);user=r.data.user;toast("Daily calorie target saved");loadMeals();});
+ $("manual-meal-form").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,r=await db.from("meals").insert({user_id:user.id,meal_date:today(),name:f.elements.namedItem("name").value.trim(),meal_type:f.elements.namedItem("type").value,calories:Number(f.elements.namedItem("calories").value)||0,protein:Number(f.elements.namedItem("protein").value)||0,carbs:Number(f.elements.namedItem("carbs").value)||0,fats:Number(f.elements.namedItem("fats").value)||0,fibre:Number(f.elements.namedItem("fibre").value)||0});if(r.error)return toast(r.error.message);toast("Food added");show("nutrition");});
+ $("water-add-form").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,ml=Number(f.elements.namedItem("water_ml").value)||0;if(ml<=0)return;const all={...(user.user_metadata?.bloom_water||{})},d=today();all[d]=Number(all[d]||0)+ml;const r=await db.auth.updateUser({data:{bloom_water:all}});if(r.error)return toast(r.error.message);user=r.data.user;toast("Water added");loadMeals();f.reset();});
 }
