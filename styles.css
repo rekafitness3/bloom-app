@@ -81,3 +81,26 @@
   --shadow:0 12px 35px #00000025;
 }
 :root[data-theme="midnight"] .welcome{background:linear-gradient(125deg,#5b493d,#493a31 75%)}
+
+
+/* Midnight Cocoa sidebar: guaranteed warm beige. */
+html[data-theme="midnight"] .shell .sidebar {
+  background: #d8c8ad !important;
+  background-color: #d8c8ad !important;
+  border-right: 1px solid #c4b292 !important;
+}
+html[data-theme="midnight"] .shell .sidebar .brand,
+html[data-theme="midnight"] .shell .sidebar .eyebrow,
+html[data-theme="midnight"] .shell .sidebar .nav,
+html[data-theme="midnight"] .shell .sidebar .logout {
+  color: #554536 !important;
+}
+html[data-theme="midnight"] .shell .sidebar .nav.active,
+html[data-theme="midnight"] .shell .sidebar .nav:hover {
+  background: #f2eadc !important;
+  color: #49392e !important;
+}
+html[data-theme="midnight"] .shell .sidebar .mark.small {
+  background: #f2eadc !important;
+  color: #554536 !important;
+}
