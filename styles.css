@@ -425,3 +425,35 @@ html[data-theme="midnight"] .scanner-live{background:#344c3a;color:#e6f2e7}
 @media(max-width:720px){
   .sidebar nav .nav{justify-content:flex-start;min-height:42px}
 }
+
+
+/* BLOOM everyday tools */
+.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.calendar-head h2{margin:0;text-align:center;text-transform:capitalize}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.calendar-weekday{text-align:center;color:var(--muted);font-size:11px;font-weight:700;padding:7px 0}
+.calendar-blank{min-height:52px}
+.calendar-day{min-width:0;min-height:58px;border:1px solid var(--line);border-radius:11px;background:var(--white);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.calendar-day.is-today{border-color:var(--pink);box-shadow:inset 0 0 0 1px var(--pink)}
+.calendar-dots{display:flex;gap:3px;min-height:7px}
+.cal-dot{width:6px;height:6px;display:inline-block;border-radius:50%;background:#aaa}
+.cal-dot.workout{background:#83a98f}.cal-dot.food{background:#d9b66f}.cal-dot.habit{background:#d98d9c}
+.calendar-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;color:var(--muted);font-size:11px}
+.calendar-legend span{display:flex;align-items:center;gap:6px}
+.calendar-legend .cal-dot{width:8px;height:8px}
+.measurement-entry small,.mealplan-entry small{display:block;color:var(--muted);margin-top:5px;line-height:1.5}
+.shopping-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;margin:14px 0}
+.shopping-form input{min-width:0;padding:12px;border:1px solid var(--line);border-radius:11px;background:white;color:#493a35}
+.shopping-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.shopping-item span{flex:1}.shopping-item .is-done{text-decoration:line-through;color:var(--muted)}
+.plan-actions{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.report-row{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;font-size:12px}
+.report-row span{color:var(--muted)}
+.workout-planner-card .form{max-width:650px}
+.workout-planner-card #workout-plan-list{margin-top:15px}
+@media(max-width:720px){
+ .calendar-grid{gap:4px}.calendar-day{min-height:49px;border-radius:9px;font-size:12px}
+ .calendar-blank{min-height:49px}.calendar-head h2{font-size:18px}
+ .shopping-form{grid-template-columns:1fr}.shopping-form button{width:100%}
+ .report-row{grid-template-columns:1fr auto;gap:8px}.report-row span:last-child{grid-column:2}
+}
