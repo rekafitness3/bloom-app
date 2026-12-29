@@ -191,9 +191,9 @@ function bloomLocalFoodSearch(query,foods){
   if(matched!==tokens.length)return null;
   const phrase=name.includes(normal(query));
   const starts=name.startsWith(normal(query));
-  const score=(phrase?100:0)+(starts?40:0)+matched*12-(parts.length-tokens.length)*0.15;
+  const score=(starts?140:0)+(phrase?45:0)+matched*12-Math.max(0,parts.length-tokens.length)*0.4;
   return {food:{name:f.name,brand:"Generic food · "+(f.source==="uk_cofid"?"UK CoFID":"USDA FoodData Central"),calories:Number(f.energyKcal),protein:Number(f.proteinG),carbs:Number(f.carbsG),fats:Number(f.fatG),fibre:Number(f.fibreG)||0},score};
- }).filter(Boolean).sort((a,b)=>b.score-a.score||a.food.name.localeCompare(b.food.name)).slice(0,35).map(x=>x.food);
+ }).filter(Boolean).sort((a,b)=>b.score-a.score||a.food.name.localeCompare(b.food.name)).slice(0,40).map(x=>x.food);
 }
 async function bloomSearch(query){
  const clean=String(query||"").trim().replace(/\\s+/g," ");
