@@ -20,6 +20,7 @@ habits:`<div class="grid"><article class="card"><h2>Add a habit</h2><form id="ha
 workouts:`<div class="grid"><article class="card"><h2>Workout diary</h2><form id="workout-form" class="form"><label>Workout type<select name="type"><option>Upper body</option><option>Lower body</option><option>Glutes</option><option>Cardio</option><option>Full body</option><option>Abs</option><option>Active recovery</option><option>Rest day</option></select></label><label>Duration (minutes)<input name="duration" type="number" min="0"></label><label>Notes<textarea name="notes" rows="3" placeholder="Exercises, sets, how it felt…"></textarea></label><button class="primary">Save workout</button></form></article><article class="card"><h2>Recent workouts</h2><div id="workout-list">Loading…</div></article></div>`,
 nutrition:`<div class="grid"><article class="card"><h2>Food diary</h2><p>Log meals and nutrition. Food search and barcode lookup are future additions once a suitable free data source is integrated.</p><form id="meal-form" class="form"><label>Meal name<input name="name" required placeholder="e.g. Greek yoghurt and berries"></label><label>Meal type<select name="type"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></label><label>Calories<input name="calories" type="number" min="0"></label><label>Protein (g)<input name="protein" type="number" min="0" step=".1"></label><label>Carbs (g)<input name="carbs" type="number" min="0" step=".1"></label><label>Fat (g)<input name="fats" type="number" min="0" step=".1"></label><label>Fibre (g)<input name="fibre" type="number" min="0" step=".1"></label><button class="primary">Add meal</button></form></article><article class="card"><h2>Today's meals</h2><div id="meal-list">Loading…</div><div class="entry"><strong>Total calories</strong><strong class="metric" id="cal-total">0</strong></div></article></div>`,
 journal:`<div class="grid"><article class="card"><h2>Your journal</h2><form id="journal-form" class="form"><label>Title<input name="title" placeholder="A little note…"></label><label>Entry<textarea name="content" rows="6" required placeholder="Write whatever is on your mind…"></textarea></label><button class="primary">Save entry</button></form></article><article class="card"><h2>Recent entries</h2><div id="journal-list">Loading…</div></article></div>`
+  bloomLoadPhotos();
 };
 function openApp(){$("login").classList.add("hidden");$("app").classList.remove("hidden");$("today-date").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",month:"long",day:"numeric"}).toUpperCase();loadTheme();show("today")}
 function show(page){document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("content").innerHTML=templates[page];$("page-title").textContent=({today:"A fresh start.",habits:"Little things add up.",workouts:"Move in your own way.",nutrition:"Nourish yourself.",journal:"A space for you."})[page];if(page==="habits")loadHabits();if(page==="workouts")loadWorkouts();if(page==="nutrition")loadMeals();if(page==="journal")loadJournal();bind(page)}
@@ -138,9 +139,9 @@ async function bloomLookupBarcode(code){
 }
 function bloomHandleScannedCode(raw){
  const value=String(raw||"").trim();
- const direct=value.match(/^\\d{8,14}$/);
- const fromUrl=value.match(/(?:product\\/|[?&](?:barcode|code|id)=)(\\d{8,14})/i);
- const anyDigits=value.match(/\\b(\\d{8,14})\\b/);
+ const direct=value.match(/^\d{8,14}$/);
+ const fromUrl=value.match(/(?:product\/|[?&](?:barcode|code|id)=)(\d{8,14})/i);
+ const anyDigits=value.match(/\b(\d{8,14})\b/);
  const code=direct?.[0]||fromUrl?.[1]||anyDigits?.[1];
  if(code){$("barcode-input").value=code;bloomLookupBarcode(code);return;}
  $("barcode-status").textContent="QR code scanned, but it doesn't contain a recognised product barcode. Try searching for the product by name.";
@@ -152,7 +153,7 @@ async function bloomStartScanner(){
  const video=$("barcode-video"),status=$("barcode-status");$("barcode-camera").classList.remove("hidden");
  try{
   if("BarcodeDetector" in window){
-   const detector=new BarcodeDetector({formats:["qr_code","ean_13","ean_8","upc_a","upc_e"]});
+   const supported=await BarcodeDetector.getSupportedFormats();const formats=["qr_code","ean_13","ean_8","upc_a","upc_e"].filter(x=>supported.includes(x));const detector=new BarcodeDetector({formats});
    bloomScannerStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});video.srcObject=bloomScannerStream;await video.play();status.textContent="Point your camera at the product barcode.";
    const scan=async()=>{if(!bloomScannerStream)return;try{const codes=await detector.detect(video);if(codes.length){const code=codes[0].rawValue;bloomStopScanner();bloomHandleScannedCode(code);return;}}catch(e){}bloomScannerTimer=setTimeout(scan,350);};scan();return;
   }
@@ -174,6 +175,12 @@ async function bloomUpdateMealPortion(id){
 }
 
 function bind(page){
+ if(page==="progress"){
+  const form=$("progress-photo-form");form.elements.namedItem("photo_date").value=today();
+  form.addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,file=f.elements.namedItem("photo").files[0];if(!file)return toast("Choose a photo first.");if(!file.type.startsWith("image/"))return toast("Please choose an image.");if(file.size>12*1024*1024)return toast("Please choose a photo smaller than 12MB.");try{await bloomSavePhoto({id:crypto.randomUUID(),date:f.elements.namedItem("photo_date").value||today(),note:f.elements.namedItem("note").value.trim(),image:file});toast("Progress photo saved on this device");f.reset();f.elements.namedItem("photo_date").value=today();bloomLoadPhotos();}catch(err){toast("Couldn't save this photo in your browser.");}});
+  $("progress-photo-gallery").addEventListener("click",async e=>{const b=e.target.closest("[data-delete-photo]");if(!b)return;await bloomDeletePhoto(b.dataset.deletePhoto);toast("Photo deleted");bloomLoadPhotos();});
+  return;
+ }
  if(page!=="nutrition"){const forms={habits:["habit-form",async f=>db.from("habits").insert({user_id:user.id,name:f.elements.namedItem("name").value.trim(),icon:f.elements.namedItem("icon").value.trim()})],workouts:["workout-form",async f=>db.from("workouts").insert({user_id:user.id,workout_date:today(),workout_type:f.elements.namedItem("type").value,duration_minutes:Number(f.elements.namedItem("duration").value)||0,notes:f.elements.namedItem("notes").value})],journal:["journal-form",async f=>db.from("journal_entries").insert({user_id:user.id,entry_date:today(),title:f.elements.namedItem("title").value,content:f.elements.namedItem("content").value})]};if(!forms[page])return;const [id,save]=forms[page];$(id).addEventListener("submit",async e=>{e.preventDefault();const r=await save(e.currentTarget);if(r.error)return toast(r.error.message);toast("Saved to your BLOOM space");show(page)});return;}
  $("food-search-form").addEventListener("submit",e=>{e.preventDefault();bloomSearch(e.currentTarget.elements.namedItem("query").value.trim());});
  $("food-search-results").addEventListener("click",e=>{const b=e.target.closest("[data-food-index]");if(!b)return;bloomSelectedFood=window.bloomSearchResults?.[Number(b.dataset.foodIndex)];if(!bloomSelectedFood)return;$("selected-food-name").textContent=bloomSelectedFood.name;$("portion-grams").value=100;$("portion-panel").classList.remove("hidden");bloomUpdatePortion();});
