@@ -59,3 +59,116 @@ async function loadProfile(){const metadata=user.user_metadata||{};const name=$(
 
 
 document.getElementById("profile-shortcut").addEventListener("click",()=>show("profile"));
+
+
+// BLOOM nutrition upgrade: daily targets, food library and macro-aware diary.
+templates.nutrition = `
+<div class="grid">
+  <article class="card wide welcome">
+    <p class="eyebrow">YOUR DAILY NUTRITION</p>
+    <h2>Fuel your day, your way.</h2>
+    <p>Track what you eat, keep an eye on your macros and build your own saved food library.</p>
+  </article>
+  <article class="card wide">
+    <div class="card-heading"><div><p class="eyebrow">DAILY INTAKE</p><h2>Today's nutrition</h2></div><span class="pill" id="nutrition-date"></span></div>
+    <div class="metric" id="cal-total">0 kcal</div>
+    <p id="cal-remaining">Set a calorie goal to see your daily progress.</p>
+    <div class="week-track"><i id="cal-progress" style="width:0%"></i></div>
+    <div id="macro-summary" class="nutrition-macros"></div>
+  </article>
+  <article class="card">
+    <p class="eyebrow">YOUR TARGETS</p><h2>Daily goals</h2>
+    <form id="nutrition-goals-form" class="form">
+      <label>Calories (kcal)<input name="calories" type="number" min="0" required></label>
+      <label>Protein (g)<input name="protein" type="number" min="0" required></label>
+      <label>Carbs (g)<input name="carbs" type="number" min="0" required></label>
+      <label>Fat (g)<input name="fats" type="number" min="0" required></label>
+      <label>Fibre (g)<input name="fibre" type="number" min="0" required></label>
+      <button class="primary">Save daily goals</button>
+    </form>
+  </article>
+  <article class="card">
+    <p class="eyebrow">ADD TO YOUR DIARY</p><h2>Log food</h2>
+    <form id="meal-form" class="form">
+      <label>Food / meal name<input name="name" required placeholder="e.g. Chicken, rice and vegetables"></label>
+      <label>Meal type<select name="type"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></label>
+      <label>Calories<input name="calories" type="number" min="0" required></label>
+      <label>Protein (g)<input name="protein" type="number" min="0" step=".1"></label>
+      <label>Carbs (g)<input name="carbs" type="number" min="0" step=".1"></label>
+      <label>Fat (g)<input name="fats" type="number" min="0" step=".1"></label>
+      <label>Fibre (g)<input name="fibre" type="number" min="0" step=".1"></label>
+      <button class="primary">Add to today's diary</button>
+    </form>
+  </article>
+  <article class="card wide">
+    <div class="card-heading"><div><p class="eyebrow">YOUR FOOD LIBRARY</p><h2>Saved foods</h2></div></div>
+    <p>Save foods you eat often, then add them to your diary without typing the nutrition again.</p>
+    <form id="saved-food-form" class="form">
+      <label>Food name<input name="food_name" required placeholder="e.g. 0% Greek yoghurt"></label>
+      <label>Calories per serving<input name="food_calories" type="number" min="0" required></label>
+      <label>Protein (g)<input name="food_protein" type="number" min="0" step=".1"></label>
+      <label>Carbs (g)<input name="food_carbs" type="number" min="0" step=".1"></label>
+      <label>Fat (g)<input name="food_fats" type="number" min="0" step=".1"></label>
+      <label>Fibre (g)<input name="food_fibre" type="number" min="0" step=".1"></label>
+      <button class="primary">Save food</button>
+    </form>
+    <div id="saved-food-list">Loading saved foods…</div>
+  </article>
+  <article class="card wide">
+    <p class="eyebrow">FOOD DIARY</p><h2>Today's meals</h2>
+    <div id="meal-list">Loading…</div>
+  </article>
+</div>`;
+
+let bloomFoodCache = [];
+let bloomNutritionTotals = {calories:0,protein:0,carbs:0,fats:0,fibre:0};
+const bloomNutrients = ["calories","protein","carbs","fats","fibre"];
+function bloomNutritionGoals(){return Object.assign({calories:2000,protein:120,carbs:220,fats:65,fibre:30},user?.user_metadata?.nutrition_goals||{});}
+async function loadMeals(){
+  const date=today();
+  const [mr,fr]=await Promise.all([
+    db.from("meals").select("*").eq("meal_date",date).order("created_at"),
+    db.from("foods").select("*").order("name")
+  ]);
+  if(mr.error)return toast(mr.error.message);
+  if(fr.error)return toast(fr.error.message);
+  const meals=mr.data||[]; bloomFoodCache=fr.data||[];
+  bloomNutritionTotals={calories:0,protein:0,carbs:0,fats:0,fibre:0};
+  meals.forEach(m=>bloomNutrients.forEach(k=>bloomNutritionTotals[k]+=Number(m[k]||0)));
+  const goals=bloomNutritionGoals();
+  $("nutrition-date").textContent=new Date(date+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+  $("cal-total").textContent=Math.round(bloomNutritionTotals.calories).toLocaleString()+" kcal";
+  const remaining=Number(goals.calories)-bloomNutritionTotals.calories;
+  $("cal-remaining").textContent=remaining>=0?remaining.toLocaleString()+" kcal remaining of "+Number(goals.calories).toLocaleString():Math.abs(remaining).toLocaleString()+" kcal over your goal";
+  $("cal-progress").style.width=Math.min(100,goals.calories?bloomNutritionTotals.calories/goals.calories*100:0)+"%";
+  $("macro-summary").innerHTML=[["Protein","protein"],["Carbs","carbs"],["Fat","fats"],["Fibre","fibre"]].map(([label,key])=>'<div class="macro-item"><b>'+Math.round(bloomNutritionTotals[key]*10)/10+'g</b><span>'+label+' / '+Number(goals[key]||0)+'g</span><div class="week-track"><i style="width:'+Math.min(100,goals[key]?bloomNutritionTotals[key]/goals[key]*100:0)+'%"></i></div></div>').join("");
+  $("meal-list").innerHTML=meals.map(m=>'<div class="entry"><span><b>'+esc(m.meal_type)+'</b><br>'+esc(m.name)+'<br><small>'+Math.round(Number(m.protein||0))+'g protein · '+Math.round(Number(m.carbs||0))+'g carbs · '+Math.round(Number(m.fats||0))+'g fat</small></span><b>'+Number(m.calories||0).toLocaleString()+' kcal</b></div>').join("")||"<p>No food logged today yet. Add your first meal above.</p>";
+  $("saved-food-list").innerHTML=bloomFoodCache.map(f=>'<div class="entry"><span><b>'+esc(f.name)+'</b><br><small>'+Number(f.calories||0)+' kcal · '+Number(f.protein||0)+'g protein · '+Number(f.carbs||0)+'g carbs · '+Number(f.fats||0)+'g fat</small></span><button type="button" class="secondary saved-food-add" data-food-id="'+esc(f.id)+'">Add to diary</button></div>').join("")||"<p>Your saved foods will appear here.</p>";
+  const form=$("nutrition-goals-form"), current=bloomNutritionGoals();
+  if(form) bloomNutrients.forEach(k=>{form.elements[k].value=current[k]});
+}
+function bind(page){
+  if(page!=="nutrition")return;
+  $("nutrition-goals-form").addEventListener("submit",async e=>{
+    e.preventDefault();const f=e.currentTarget;
+    const goals={};bloomNutrients.forEach(k=>goals[k]=Number(f.elements[k].value)||0);
+    const {data,error}=await db.auth.updateUser({data:{nutrition_goals:goals}});
+    if(error)return toast(error.message);user=data.user;toast("Daily nutrition goals saved");loadMeals();
+  });
+  $("meal-form").addEventListener("submit",async e=>{
+    e.preventDefault();const f=e.currentTarget;
+    const result=await db.from("meals").insert({user_id:user.id,meal_date:today(),name:f.name.value.trim(),meal_type:f.type.value,calories:Number(f.calories.value)||0,protein:Number(f.protein.value)||0,carbs:Number(f.carbs.value)||0,fats:Number(f.fats.value)||0,fibre:Number(f.fibre.value)||0});
+    if(result.error)return toast(result.error.message);toast("Food added to today's diary");show("nutrition");
+  });
+  $("saved-food-form").addEventListener("submit",async e=>{
+    e.preventDefault();const f=e.currentTarget;
+    const result=await db.from("foods").insert({user_id:user.id,name:f.food_name.value.trim(),calories:Number(f.food_calories.value)||0,protein:Number(f.food_protein.value)||0,carbs:Number(f.food_carbs.value)||0,fats:Number(f.food_fats.value)||0,fibre:Number(f.food_fibre.value)||0});
+    if(result.error)return toast(result.error.message);toast("Food saved to your library");show("nutrition");
+  });
+  $("saved-food-list").addEventListener("click",async e=>{
+    const button=e.target.closest(".saved-food-add");if(!button)return;
+    const food=bloomFoodCache.find(x=>String(x.id)===button.dataset.foodId);if(!food)return;
+    const result=await db.from("meals").insert({user_id:user.id,meal_date:today(),name:food.name,meal_type:"Snack",calories:Number(food.calories)||0,protein:Number(food.protein)||0,carbs:Number(food.carbs)||0,fats:Number(food.fats)||0,fibre:Number(food.fibre)||0});
+    if(result.error)return toast(result.error.message);toast("Saved food added to diary");loadMeals();
+  });
+}
