@@ -13,14 +13,29 @@ if(SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith("PASTE_"
 }else notice("Setup needed: add your Supabase project URL and publishable key to app.js before signing in.");
 $("auth-form").addEventListener("submit",async e=>{e.preventDefault();if(!db)return notice("Please complete the Supabase connection first.");const {data,error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error)return notice(error.message);user=data.user;openApp()});
 $("signup").addEventListener("click",async()=>{if(!db)return notice("Please complete the Supabase connection first.");const {data,error}=await db.auth.signUp({email:$("email").value,password:$("password").value});notice(error?error.message:(data.session?"Account created.":"Check your email to confirm your BLOOM account."))});
-$("forgot-password").addEventListener("click",async()=>{
- if(!db)return notice("BLOOM sign-in is not connected.");
+// Delegated click handling is more reliable on mobile Safari than binding directly to the button.
+document.addEventListener("click",async e=>{
+ const button=e.target.closest("#forgot-password");
+ if(!button)return;
+ e.preventDefault();
+ e.stopPropagation();
  const email=$("email").value.trim();
- if(!email)return notice("Enter your account email above first, then choose Forgot your password.");
- const redirectTo=window.location.origin+window.location.pathname;
- const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
- notice(error?error.message:"If an account exists for that email, we've sent a password reset link. Check your inbox and spam folder.");
-});
+ if(!db){notice("BLOOM sign-in is not connected. Please refresh the page and try again.");return;}
+ if(!email){notice("Please enter your BLOOM email address in the Email box first.");$("email").focus();return;}
+ button.disabled=true;
+ button.textContent="Sending reset email…";
+ notice("Requesting your password reset email…");
+ try{
+  const redirectTo=window.location.origin+window.location.pathname;
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
+  notice(error?"We couldn't send the reset email: "+error.message:"Reset request sent. Check your inbox and spam folder for the password reset link.");
+ }catch(error){
+  notice("Something went wrong sending the reset email. Please try again. "+(error?.message||""));
+ }finally{
+  button.disabled=false;
+  button.textContent="Forgot your password?";
+ }
+},true);
 $("cancel-password-reset").addEventListener("click",()=>{$("password-reset-form").classList.add("hidden");$("auth-form").classList.remove("hidden");$("signup").classList.remove("hidden");$("forgot-password").classList.remove("hidden");notice("You can sign in with your new password.");});
 $("password-reset-form").addEventListener("submit",async e=>{
  e.preventDefault();
