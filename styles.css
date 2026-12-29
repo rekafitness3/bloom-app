@@ -457,3 +457,11 @@ html[data-theme="midnight"] .scanner-live{background:#344c3a;color:#e6f2e7}
  .shopping-form{grid-template-columns:1fr}.shopping-form button{width:100%}
  .report-row{grid-template-columns:1fr auto;gap:8px}.report-row span:last-child{grid-column:2}
 }
+
+
+/* Food diary corrections and everyday feature polish. */
+.meal-entry-actions{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.food-macro-edit-panel{margin-top:16px}
+.food-macro-edit-panel .form{max-width:620px}
+.measurement-entry,.mealplan-entry{align-items:flex-start}
+.shopping-item button{padding:5px}
