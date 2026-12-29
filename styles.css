@@ -104,3 +104,64 @@ html[data-theme="midnight"] .shell .sidebar .mark.small {
   background: #f2eadc !important;
   color: #554536 !important;
 }
+
+
+/* Theme-specific navigation, accents and surfaces. */
+:root[data-theme="bloom"] .sidebar{background:#f5e8e5;border-right-color:#ead8d3}
+:root[data-theme="bloom"] .sidebar .nav{color:#8d7770}
+:root[data-theme="bloom"] .sidebar .nav.active,
+:root[data-theme="bloom"] .sidebar .nav:hover{background:#fff8f5;color:#60463f}
+
+:root[data-theme="sage"] .sidebar{background:#e3eadf;border-right-color:#d1ddcc}
+:root[data-theme="sage"] .sidebar .brand,
+:root[data-theme="sage"] .sidebar .eyebrow,
+:root[data-theme="sage"] .sidebar .nav,
+:root[data-theme="sage"] .sidebar .logout{color:#50664e}
+:root[data-theme="sage"] .sidebar .nav.active,
+:root[data-theme="sage"] .sidebar .nav:hover{background:#f6f8f1;color:#40553e}
+:root[data-theme="sage"] .sidebar .mark.small{background:#f6f8f1;color:#40553e}
+:root[data-theme="sage"] .welcome{background:linear-gradient(125deg,#e3eadf,#f8faf4 75%)}
+:root[data-theme="sage"] .text-button{color:#55734f}
+:root[data-theme="sage"] .week-track i,
+:root[data-theme="sage"] .activity-bar i{background:#8ca783}
+:root[data-theme="sage"] .activity-bar.food i{background:#607b5d}
+:root[data-theme="sage"] .pill,
+:root[data-theme="sage"] .secondary{background:#e3eadf;color:#40553e}
+
+:root[data-theme="lavender"] .sidebar{background:#ece4f1;border-right-color:#ddd0e6}
+:root[data-theme="lavender"] .sidebar .brand,
+:root[data-theme="lavender"] .sidebar .eyebrow,
+:root[data-theme="lavender"] .sidebar .nav,
+:root[data-theme="lavender"] .sidebar .logout{color:#65516f}
+:root[data-theme="lavender"] .sidebar .nav.active,
+:root[data-theme="lavender"] .sidebar .nav:hover{background:#faf6fc;color:#594463}
+:root[data-theme="lavender"] .sidebar .mark.small{background:#faf6fc;color:#594463}
+:root[data-theme="lavender"] .welcome{background:linear-gradient(125deg,#ece4f1,#faf7fc 75%)}
+:root[data-theme="lavender"] .text-button{color:#755d83}
+:root[data-theme="lavender"] .week-track i,
+:root[data-theme="lavender"] .activity-bar i{background:#b49ac2}
+:root[data-theme="lavender"] .activity-bar.food i{background:#80678f}
+:root[data-theme="lavender"] .pill,
+:root[data-theme="lavender"] .secondary{background:#ece4f1;color:#594463}
+
+/* Midnight Cocoa cards and form fields: warm taupe, never stark white. */
+:root[data-theme="midnight"] .card,
+:root[data-theme="midnight"] .login-card,
+:root[data-theme="midnight"] .theme-choice{background:#493d35;border-color:#66564a}
+:root[data-theme="midnight"] .form input,
+:root[data-theme="midnight"] .form textarea,
+:root[data-theme="midnight"] .form select,
+:root[data-theme="midnight"] .login-card input{background:#55473e;color:#f3e9dc;border-color:#756252}
+:root[data-theme="midnight"] .form input::placeholder,
+:root[data-theme="midnight"] .form textarea::placeholder{color:#c4b4a3}
+:root[data-theme="midnight"] .secondary,
+:root[data-theme="midnight"] .pill{background:#665344;color:#f1e4d0}
+:root[data-theme="midnight"] .welcome{background:linear-gradient(125deg,#5b493d,#493d35 75%)}
+:root[data-theme="midnight"] .sidebar{background:#d8c8ad !important;border-right-color:#c4b292 !important}
+:root[data-theme="midnight"] .sidebar .brand,
+:root[data-theme="midnight"] .sidebar .eyebrow,
+:root[data-theme="midnight"] .sidebar .nav,
+:root[data-theme="midnight"] .sidebar .logout{color:#554536 !important}
+:root[data-theme="midnight"] .sidebar .nav.active,
+:root[data-theme="midnight"] .sidebar .nav:hover{background:#f2eadc !important;color:#49392e !important}
+:root[data-theme="midnight"] .sidebar .mark.small{background:#f2eadc !important;color:#554536 !important}
