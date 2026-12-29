@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8efec"><title>BLOOM — Your personal space</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div id="login" class="login-wrap">
+  <section class="login-card">
+    <div class="mark">b</div><p class="eyebrow">YOUR PERSONAL SPACE</p>
+    <h1>Welcome to <em>BLOOM</em></h1><p class="muted">A softer place to organise your everyday.</p>
+    <form id="auth-form">
+      <label>Email<input id="email" type="email" autocomplete="email" required></label>
+      <label>Password<input id="password" type="password" autocomplete="current-password" minlength="12" required></label>
+      <div class="actions"><button class="primary" type="submit">Sign in</button><button class="secondary" id="signup" type="button">Create account</button></div>
+    </form>
+    <p id="auth-message" class="hint">First, connect your Supabase project in the setup instructions.</p>
+  </section>
+</div>
+<div id="app" class="shell hidden">
+  <aside class="sidebar"><div class="brand"><span class="mark small">b</span>BLOOM</div><p class="eyebrow">YOUR SPACE</p>
+    <nav><button class="nav active" data-page="today">♡ Today</button><button class="nav" data-page="habits">✳ Habits</button><button class="nav" data-page="workouts">⌁ Workouts</button><button class="nav" data-page="nutrition">◌ Nutrition</button><button class="nav" data-page="journal">✎ Journal</button></nav>
+    <button id="logout" class="logout">Sign out</button>
+  </aside>
+  <main><header><div><p class="eyebrow" id="today-date">YOUR DAY</p><h1 id="page-title">A fresh start.</h1></div><div class="avatar">♡</div></header><section id="content"></section><footer>A little progress, every day <span>✿</span></footer></main>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script src="app.js"></script>
+</body></html>
