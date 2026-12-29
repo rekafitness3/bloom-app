@@ -13,6 +13,32 @@ if(SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith("PASTE_"
 }else notice("Setup needed: add your Supabase project URL and publishable key to app.js before signing in.");
 $("auth-form").addEventListener("submit",async e=>{e.preventDefault();if(!db)return notice("Please complete the Supabase connection first.");const {data,error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error)return notice(error.message);user=data.user;openApp()});
 $("signup").addEventListener("click",async()=>{if(!db)return notice("Please complete the Supabase connection first.");const {data,error}=await db.auth.signUp({email:$("email").value,password:$("password").value});notice(error?error.message:(data.session?"Account created.":"Check your email to confirm your BLOOM account."))});
+$("forgot-password").addEventListener("click",async()=>{
+ if(!db)return notice("BLOOM sign-in is not connected.");
+ const email=$("email").value.trim();
+ if(!email)return notice("Enter your account email above first, then choose Forgot your password.");
+ const redirectTo=window.location.origin+window.location.pathname;
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
+ notice(error?error.message:"If an account exists for that email, we've sent a password reset link. Check your inbox and spam folder.");
+});
+$("cancel-password-reset").addEventListener("click",()=>{$("password-reset-form").classList.add("hidden");$("auth-form").classList.remove("hidden");$("signup").classList.remove("hidden");$("forgot-password").classList.remove("hidden");notice("You can sign in with your new password.");});
+$("password-reset-form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const password=$("new-password").value,confirm=$("confirm-password").value;
+ if(password.length<8)return notice("Use at least 8 characters for your new password.");
+ if(password!==confirm)return notice("Those passwords don't match. Please try again.");
+ const {error}=await db.auth.updateUser({password});
+ if(error)return notice(error.message);
+ $("password-reset-form").classList.add("hidden");$("auth-form").classList.remove("hidden");$("signup").classList.remove("hidden");$("forgot-password").classList.remove("hidden");$("password").value="";$("new-password").value="";$("confirm-password").value="";
+ notice("Your password has been changed. You can now sign in.");
+ await db.auth.signOut();
+});
+db.auth.onAuthStateChange((event)=>{
+ if(event==="PASSWORD_RECOVERY"){
+  $("auth-form").classList.add("hidden");$("signup").classList.add("hidden");$("forgot-password").classList.add("hidden");$("password-reset-form").classList.remove("hidden");notice("Reset link verified. Choose your new password below.");
+ }
+});
+
 $("logout").addEventListener("click",async()=>{await db.auth.signOut();location.reload()});
 const templates={
 today:`<div class="grid"><article class="card"><p class="eyebrow">A LITTLE CHECK-IN</p><h2>Your day, your pace.</h2><p>Small steps count. Choose one thing to make today feel good.</p><span class="pill">Daily progress</span></article><article class="card"><p class="eyebrow">TODAY'S FOCUS</p><h2>Make room to bloom</h2><p>Log a habit, move your body, nourish yourself, or take a moment to reset.</p></article><article class="card wide"><h2>Today's habits</h2><div id="today-habits">Loading…</div></article></div>`,
