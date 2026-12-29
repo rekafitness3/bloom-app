@@ -540,3 +540,32 @@ html[data-theme="midnight"] .scanner-live{background:#344c3a;color:#e6f2e7}
  .portion-nutrition b{font-size:14px}
  .water-add-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
 }
+
+
+/* BLOOM weekly meal planner and shopping list */
+.meal-planner-page{display:grid;gap:22px}
+.meal-planner-layout{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.35fr);gap:22px;align-items:start}
+.meal-planner-builder,.meal-planner-week,.meal-shopping-card{padding:clamp(20px,3vw,30px)}
+.meal-planner-builder .form{gap:15px}
+.meal-planner-builder label small{display:block;font-weight:400;opacity:.72;margin-top:4px}
+.meal-week-controls,.shopping-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.planned-day{padding:15px 0;border-bottom:1px solid var(--border,#e9dfd9)}
+.planned-day:last-child{border-bottom:0}
+.planned-day-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
+.planned-day-heading span{font-size:.82rem;opacity:.7}
+.planned-meal{display:flex;justify-content:space-between;gap:14px;padding:13px;background:var(--surface-soft,#f8f3f0);border-radius:14px;margin:8px 0}
+.planned-meal-main{display:grid;gap:5px;min-width:0}
+.planned-meal-main>b{overflow-wrap:anywhere}
+.planned-meal-main small{opacity:.75}
+.meal-type-tag{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;opacity:.7}
+.planned-meal-actions{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0}
+.planned-meal details{font-size:.88rem}
+.planned-meal details ul{margin:8px 0 0;padding-left:20px}
+.shopping-list-groups{display:grid;gap:8px;margin-top:16px}
+.shopping-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--surface-soft,#f8f3f0)}
+.shopping-item input[type=checkbox]{width:19px;height:19px;flex-shrink:0}
+.shopping-item span{flex:1;min-width:0;overflow-wrap:anywhere}
+.shopping-item .is-done{text-decoration:line-through;opacity:.55}
+.shopping-item button{flex-shrink:0}
+@media(max-width:850px){.meal-planner-layout{grid-template-columns:1fr}}
+@media(max-width:560px){.meal-planner-page{gap:15px}.meal-planner-layout{gap:15px}.planned-meal{flex-direction:column}.planned-meal-actions{flex-direction:row;align-items:center}.meal-week-controls>*{flex:1}.shopping-actions>*{flex:1}}
