@@ -165,3 +165,30 @@ html[data-theme="midnight"] .shell .sidebar .mark.small {
 :root[data-theme="midnight"] .sidebar .nav.active,
 :root[data-theme="midnight"] .sidebar .nav:hover{background:#f2eadc !important;color:#49392e !important}
 :root[data-theme="midnight"] .sidebar .mark.small{background:#f2eadc !important;color:#554536 !important}
+
+
+/* Midnight Cocoa: dark chocolate writing fields with clear, readable text. */
+html[data-theme="midnight"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="midnight"] textarea,
+html[data-theme="midnight"] select,
+html[data-theme="midnight"] .form input,
+html[data-theme="midnight"] .form textarea,
+html[data-theme="midnight"] .form select,
+html[data-theme="midnight"] .login-card input {
+  background-color: #30231f !important;
+  color: #fff5e9 !important;
+  border-color: #765b4b !important;
+  caret-color: #fff5e9;
+}
+html[data-theme="midnight"] input::placeholder,
+html[data-theme="midnight"] textarea::placeholder {
+  color: #cbb8a7 !important;
+  opacity: 1;
+}
+html[data-theme="midnight"] input:focus,
+html[data-theme="midnight"] textarea:focus,
+html[data-theme="midnight"] select:focus {
+  outline-color: #c8a985;
+  border-color: #c8a985 !important;
+  box-shadow: 0 0 0 2px #c8a98533;
+}
