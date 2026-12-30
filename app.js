@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 let db, user;
 const today = () => new Date().toISOString().slice(0,10);
 const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function notice(s){$("auth-message").textContent=s}
+function notice(s){const el=$("auth-message");if(el)el.textContent=s}
 function toast(s){$("toast").textContent=s;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2600)}
 // Keep the login alive between visits when the user chooses this device.
 let bloomRememberLogin=true;
@@ -14,61 +14,100 @@ const bloomAuthStorage={
  setItem(key,value){const target=bloomRememberLogin?localStorage:sessionStorage;const other=bloomRememberLogin?sessionStorage:localStorage;target.setItem(key,value);other.removeItem(key)},
  removeItem(key){localStorage.removeItem(key);sessionStorage.removeItem(key)}
 };
-if(SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith("PASTE_")){
-  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:bloomAuthStorage}});
-  db.auth.getSession().then(({data,error})=>{if(error){notice("Please sign in again to continue: "+error.message);return;}if(data.session){user=data.session.user;openApp()}}).catch(error=>{notice("BLOOM could not restore your saved login. Please sign in again. "+(error?.message||""));});
+function bloomFriendlyAuthError(error,action){
+ const code=error?.code||error?.name||"";
+ const message=(error?.message||"").toLowerCase();
+ if(code==="invalid_credentials"||message.includes("invalid login credentials"))return "That email and password don't match. Check your password and try again, or use “Forgot your password?”.";
+ if(message.includes("email not confirmed"))return "Your email address hasn't been confirmed yet. Check your inbox for the BLOOM confirmation email.";
+ if(message.includes("password should be")||message.includes("weak_password"))return "Please choose a stronger password with at least 8 characters.";
+ if(message.includes("rate limit"))return "Too many attempts in a short time. Please wait a few minutes and try again.";
+ if(message.includes("network")||message.includes("fetch"))return "BLOOM couldn't reach the sign-in service. Check your internet connection and try again.";
+ return (action||"BLOOM couldn't complete that request.")+" "+(error?.message||"Please try again.");
+}
+if(!window.supabase?.createClient){
+ notice("BLOOM couldn't load its secure sign-in service. Check your connection, then reload the page.");
+}else if(SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith("PASTE_")){
+ db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:bloomAuthStorage}});
+ db.auth.getSession().then(({data,error})=>{if(error){notice("Please sign in again to continue: "+error.message);return;}if(data.session){user=data.session.user;openApp()}}).catch(error=>{notice("BLOOM couldn't restore your saved login. Please sign in again. "+(error?.message||""));});
 }else notice("Setup needed: add your Supabase project URL and publishable key to app.js before signing in.");
+
 $("auth-form").addEventListener("submit",async e=>{
  e.preventDefault();
- if(!db){notice("BLOOM sign-in isn't connected. Please refresh and try again.");return;}
+ if(!db){notice("BLOOM's sign-in service isn't available. Reload the page and try again.");return;}
  const email=$("email").value.trim(),password=$("password").value;
  if(!email||!password){notice("Enter your email and password to sign in.");return;}
  const submit=$("auth-form").querySelector('button[type="submit"]');
  if(submit){submit.disabled=true;submit.textContent="Signing in…";}
- notice("Signing in to BLOOM…");
+ notice("Checking your BLOOM account…");
  bloomRememberLogin=$("stay-logged-in")?.checked!==false;
  try{
   const {data,error}=await db.auth.signInWithPassword({email,password});
-  if(error){notice(error.message);return;}
+  if(error){notice(bloomFriendlyAuthError(error,"Sign-in failed."));return;}
   if(!data?.user){notice("BLOOM couldn't confirm your account. Please check your details and try again.");return;}
   user=data.user;
+  notice("Welcome back. Opening your BLOOM space…");
   openApp();
- }catch(error){
-  notice("We couldn't complete sign-in. "+(error?.message||"Please check your connection and try again."));
- }finally{
-  if(submit){submit.disabled=false;submit.textContent="Sign in";}
- }
+ }catch(error){notice(bloomFriendlyAuthError(error,"We couldn't complete sign-in."));}
+ finally{if(submit){submit.disabled=false;submit.textContent="Sign in";}}
 });
-$("signup").addEventListener("click",async()=>{if(!db)return notice("Please complete the Supabase connection first.");const {data,error}=await db.auth.signUp({email:$("email").value,password:$("password").value});notice(error?error.message:(data.session?"Account created.":"Check your email to confirm your BLOOM account."))});
+
+$("signup").addEventListener("click",async()=>{
+ if(!db)return notice("BLOOM's sign-in service isn't available. Reload the page and try again.");
+ const email=$("email").value.trim(),password=$("password").value;
+ if(!email)return notice("Enter the email address you'd like to use for BLOOM first.");
+ if(!password)return notice("Choose a password in the Password box first.");
+ if(password.length<8)return notice("Please use a password with at least 8 characters.");
+ const button=$("signup");button.disabled=true;button.textContent="Checking…";
+ notice("Checking whether this email can be registered…");
+ try{
+  const {data,error}=await db.auth.signUp({email,password});
+  if(error){notice(bloomFriendlyAuthError(error,"We couldn't create your account."));return;}
+  if(data?.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){
+   notice("An account already exists with this email address. Please sign in instead, or use “Forgot your password?” if you can't remember your password.");
+   return;
+  }
+  if(data?.session){
+   user=data.user;notice("Your BLOOM account has been created. Opening your space…");openApp();
+  }else{
+   notice("Your account request has been accepted. Check your inbox for a confirmation email before signing in. If you've used this email before, try signing in instead.");
+  }
+ }catch(error){notice(bloomFriendlyAuthError(error,"We couldn't create your account."));}
+ finally{button.disabled=false;button.textContent="Create account";}
+});
+
 // Expose a direct button handler as a fallback for mobile browsers.
 window.bloomForgotPassword=async function(event){
  if(event){event.preventDefault();event.stopPropagation();}
  const button=$("forgot-password");
  const email=$("email").value.trim();
- if(!db){notice("BLOOM sign-in is not connected. Please refresh and try again.");return;}
- if(!email){notice("Enter your BLOOM email address in the Email box first.");$("email").focus();return;}
+ if(!db){notice("BLOOM's sign-in service isn't available. Reload the page and try again.");return;}
+ if(!email){notice("Enter your email address in the Email box first, then choose “Forgot your password?”.");$("email").focus();return;}
  if(button){button.disabled=true;button.textContent="Sending reset email…";}
  notice("Requesting your password reset email…");
  try{
-  const redirectTo=window.location.origin+window.location.pathname;
-  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
-  notice(error?"We couldn't send the reset email: "+error.message:"Reset request sent. Check your inbox and spam folder.");
- }catch(error){notice("Couldn't send the reset email. "+(error?.message||"Please try again."));}
+  const {error}=await db.auth.resetPasswordForEmail(email);
+  notice(error?bloomFriendlyAuthError(error,"We couldn't send the reset email."):"If an account is registered with that email, a password reset link will be sent. Check your inbox and spam folder.");
+ }catch(error){notice(bloomFriendlyAuthError(error,"We couldn't send the reset email."));}
  finally{if(button){button.disabled=false;button.textContent="Forgot your password?";}}
 };
 $("cancel-password-reset").addEventListener("click",()=>{$("password-reset-form").classList.add("hidden");$("auth-form").classList.remove("hidden");$("signup").classList.remove("hidden");$("forgot-password").classList.remove("hidden");notice("You can sign in with your new password.");});
 $("password-reset-form").addEventListener("submit",async e=>{
  e.preventDefault();
+ if(!db)return notice("BLOOM's sign-in service isn't available. Reload the page and try again.");
  const password=$("new-password").value,confirm=$("confirm-password").value;
  if(password.length<8)return notice("Use at least 8 characters for your new password.");
  if(password!==confirm)return notice("Those passwords don't match. Please try again.");
- const {error}=await db.auth.updateUser({password});
- if(error)return notice(error.message);
- $("password-reset-form").classList.add("hidden");$("auth-form").classList.remove("hidden");$("signup").classList.remove("hidden");$("forgot-password").classList.remove("hidden");$("password").value="";$("new-password").value="";$("confirm-password").value="";
- notice("Your password has been changed. You can now sign in.");
- await db.auth.signOut();
+ const button=$("password-reset-form").querySelector('button[type="submit"]');button.disabled=true;button.textContent="Updating…";
+ try{
+  const {error}=await db.auth.updateUser({password});
+  if(error){notice(bloomFriendlyAuthError(error,"We couldn't update your password."));return;}
+  $("password-reset-form").classList.add("hidden");$("auth-form").classList.remove("hidden");$("signup").classList.remove("hidden");$("forgot-password").classList.remove("hidden");$("password").value="";$("new-password").value="";$("confirm-password").value="";
+  notice("Your password has been changed. You can now sign in.");
+  await db.auth.signOut();
+ }catch(error){notice(bloomFriendlyAuthError(error,"We couldn't update your password."));}
+ finally{button.disabled=false;button.textContent="Update password";}
 });
-db.auth.onAuthStateChange((event)=>{
+if(db)db.auth.onAuthStateChange((event)=>{
  if(event==="PASSWORD_RECOVERY"){
   $("auth-form").classList.add("hidden");$("signup").classList.add("hidden");$("forgot-password").classList.add("hidden");$("password-reset-form").classList.remove("hidden");notice("Reset link verified. Choose your new password below.");
  }
