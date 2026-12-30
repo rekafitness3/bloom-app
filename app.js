@@ -5,7 +5,16 @@ const $ = id => document.getElementById(id);
 let db, user;
 const today = () => new Date().toISOString().slice(0,10);
 const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function notice(s){const el=$("auth-message");if(el)el.textContent=s}
+function notice(s){
+ const el=$("auth-message");
+ if(!el)return;
+ el.textContent=s;
+ el.className="hint auth-feedback";
+ const isError=/failed|couldn't|could not|incorrect|don't match|doesn't match|not available|try again|error|invalid|hasn't been confirmed/i.test(String(s));
+ if(isError)el.classList.add("is-error");
+ el.setAttribute("role",isError?"alert":"status");
+ el.setAttribute("aria-live","polite");
+}
 function toast(s){$("toast").textContent=s;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2600)}
 // Keep the login alive between visits when the user chooses this device.
 let bloomRememberLogin=true;
@@ -17,7 +26,7 @@ const bloomAuthStorage={
 function bloomFriendlyAuthError(error,action){
  const code=error?.code||error?.name||"";
  const message=(error?.message||"").toLowerCase();
- if(code==="invalid_credentials"||message.includes("invalid login credentials"))return "That email and password don't match. Check your password and try again, or use “Forgot your password?”.";
+ if(code==="invalid_credentials"||message.includes("invalid login credentials"))return "Incorrect email or password. Please check both fields and try again. If you cannot remember your password, choose “Forgot your password?”.";
  if(message.includes("email not confirmed"))return "Your email address hasn't been confirmed yet. Check your inbox for the BLOOM confirmation email.";
  if(message.includes("password should be")||message.includes("weak_password"))return "Please choose a stronger password with at least 8 characters.";
  if(message.includes("rate limit"))return "Too many attempts in a short time. Please wait a few minutes and try again.";
