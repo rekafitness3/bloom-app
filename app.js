@@ -434,7 +434,7 @@ async function bloomSearch(query){
  try{
   // Open Food Facts v2 search is FILTER-ONLY and ignores search_terms.
   // Use its legacy full-text endpoint for actual keyword and brand searches.
-  const fields="product_name,generic_name,brands,nutriments,code,countries_tags,quantity,serving_size,completeness,unique_scans_n";
+  const fields="product_name,generic_name,brands,stores,stores_tags,nutriments,code,countries_tags,quantity,serving_size,completeness,unique_scans_n";
   const params=new URLSearchParams({search_terms:clean,search_simple:"1",action:"process",json:"1",page_size:"100",fields});
   const response=await fetch("https://world.openfoodfacts.org/cgi/search.pl?"+params.toString(),{headers:{"Accept":"application/json"}});
   if(!response.ok)throw new Error("Branded product search is temporarily unavailable");
@@ -448,14 +448,14 @@ async function bloomSearch(query){
    const productText=[name,p.generic_name,p.quantity].join(" "),brandText=norm(brand);
    const r=scoreText(productText);
    if(terms.length&&r.matched!==terms.length)return null;
-   const aliases=requestedBrand?brandAliases[requestedBrand]:[];
-   const brandMatch=!requestedBrand||aliases.some(a=>brandText.includes(norm(a)))||(Array.isArray(p.brands_tags)&&p.brands_tags.some(t=>aliases.some(a=>norm(t).includes(norm(a)))));
+   const aliases=requestedBrand?brandAliases[requestedBrand]:[],storeText=norm([p.stores,...(p.stores_tags||[])].join(" "));
+   const brandMatch=!requestedBrand||aliases.some(a=>brandText.includes(norm(a))||storeText.includes(norm(a)))||(Array.isArray(p.brands_tags)&&p.brands_tags.some(t=>aliases.some(a=>norm(t).includes(norm(a)))));
    if(!brandMatch)return null;
    const country=norm(Array.isArray(p.countries_tags)?p.countries_tags.join(" "):"");
    const key=String(p.code||norm(name+brand));if(seen.has(key))return null;seen.add(key);
    const completeness=Number(p.completeness)||0,scans=Number(p.unique_scans_n)||0;
    const exact=norm(name)===norm(searchTerms),phrase=norm(name).includes(norm(searchTerms));
-   return {food:{name,brand:brand||"Branded product",...bloomProductNutrients(p)},score:r.score+(exact?260:0)+(phrase?120:0)+Math.min(completeness,1)*20+Math.min(scans,100)*.08+(/united kingdom|en united kingdom|uk/.test(country)?35:0),kind:"branded"};
+   return {food:{name,brand:[brand,p.stores].filter(Boolean).join(" · ")||"Branded product",...bloomProductNutrients(p)},score:r.score+(exact?260:0)+(phrase?120:0)+Math.min(completeness,1)*20+Math.min(scans,100)*.08+(/united kingdom|en united kingdom|uk/.test(country)?35:0),kind:"branded"};
   }).filter(Boolean);
  }catch(err){apiMessage=" Supermarket product data is temporarily unavailable.";console.warn("BLOOM branded food search:",err);}
  let combined=[...products,...local].sort((a,b)=>b.score-a.score);
