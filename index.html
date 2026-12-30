@@ -17,6 +17,15 @@
       <label class="remember-session"><input id="stay-logged-in" type="checkbox" checked> Keep me logged in on this device</label>
       <div class="actions"><button class="primary" type="submit">Sign in</button><button class="secondary" id="signup" type="button">Create account</button></div>
     </form>
+    <button id="email-code-toggle" class="secondary forgot-password" type="button">Email me a sign-in code</button>
+    <form id="email-code-form" class="hidden reset-password-form">
+      <h2>Sign in with a code</h2>
+      <p class="muted">We'll email a one-time 6-digit code to the address above.</p>
+      <button id="send-email-code" class="primary" type="button">Send sign-in code</button>
+      <label>6-digit email code<input id="email-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000"></label>
+      <button id="verify-email-code" class="primary" type="button">Verify code and sign in</button>
+      <button id="cancel-email-code" class="text-button" type="button">Back to password sign in</button>
+    </form>
     <button id="forgot-password" class="secondary forgot-password" type="button" onclick="window.bloomForgotPassword(event)">Forgot your password?</button>
     <form id="password-reset-form" class="hidden reset-password-form">
       <h2>Choose a new password</h2>
@@ -50,5 +59,5 @@
 </div>
 <div id="toast" class="toast hidden"></div>
 <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
-<script src="app.js?v=bloom-auth-feedback-30dec"></script>
+<script src="app.js?v=bloom-email-otp-30dec"></script>
 </body></html>
