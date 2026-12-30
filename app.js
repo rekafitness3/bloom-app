@@ -258,7 +258,7 @@ async function bloomSearch(query){
    const kcal=n["energy-kcal_100g"]??(hasValue(n["energy-kj_100g"])?Number(n["energy-kj_100g"])/4.184:undefined);
    const complete=hasValue(kcal)&&["proteins_100g","carbohydrates_100g","fat_100g"].every(k=>hasValue(n[k]));
    if(!p.product_name||!complete||matched!==words.length)return null;
-   const isAldi=/\baldi\b/i.test(brand)||String(p.brands_tags||[]).some?.(x=>String(x).includes("aldi"));
+   const isAldi=/\baldi\b/i.test(brand)||(Array.isArray(p.brands_tags)&&p.brands_tags.some(x=>String(x).includes("aldi")));
    const v=bloomProductNutrients(p);
    return {food:{name:p.product_name,brand:p.brands||"Branded product",...v},score:(name.includes(searchText.toLowerCase())?80:0)+(name.startsWith(searchText.toLowerCase())?25:0)+matched*10+(isAldi?120:0),isAldi};
   }).filter(Boolean).sort((a,b)=>b.score-a.score);
@@ -360,7 +360,7 @@ function bind(page){
  }
  if(page!=="nutrition"){const forms={habits:["habit-form",async f=>db.from("habits").insert({user_id:user.id,name:f.elements.namedItem("name").value.trim(),icon:f.elements.namedItem("icon").value.trim()})],workouts:["workout-form",async f=>db.from("workouts").insert({user_id:user.id,workout_date:today(),workout_type:f.elements.namedItem("type").value,duration_minutes:Number(f.elements.namedItem("duration").value)||0,notes:f.elements.namedItem("notes").value})],journal:["journal-form",async f=>db.from("journal_entries").insert({user_id:user.id,entry_date:today(),title:f.elements.namedItem("title").value,content:f.elements.namedItem("content").value})]};if(!forms[page])return;const [id,save]=forms[page];$(id).addEventListener("submit",async e=>{e.preventDefault();const r=await save(e.currentTarget);if(r.error)return toast(r.error.message);toast("Saved to your BLOOM space");show(page)});return;}
  $("food-search-form").addEventListener("submit",e=>{e.preventDefault();bloomSearch(e.currentTarget.elements.namedItem("query").value.trim());});
- $("food-search-results").addEventListener("click",e=>{const b=e.target.closest("[data-food-index]");if(!b)return;bloomSelectedFood=window.bloomSearchResults?.[Number(b.dataset.foodIndex)];if(!bloomSelectedFood)return;$("selected-food-name").textContent=bloomSelectedFood.name;$("portion-grams").value=100;$("portion-panel").classList.remove("hidden");bloomUpdatePortion();});
+ $("food-search-results").addEventListener("click",e=>{const b=e.target.closest("[data-food-index]");if(!b)return;bloomSelectedFood=window.bloomSearchResults?.[Number(b.dataset.foodIndex)];if(!bloomSelectedFood)return;$("selected-food-name").textContent=bloomSelectedFood.name;$("portion-grams").value=100;$("portion-panel").classList.remove("hidden");bloomUpdatePortion();$("portion-panel").scrollIntoView({behavior:"smooth",block:"start"});});
  $("save-selected-food").addEventListener("click",()=>bloomSaveFoodFavourite(bloomSelectedFood));
  $("food-favourites-list").addEventListener("click",async e=>{
   const use=e.target.closest("[data-use-food-favourite]");
