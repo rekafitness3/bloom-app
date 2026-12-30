@@ -113,6 +113,56 @@ if(db)db.auth.onAuthStateChange((event)=>{
  }
 });
 
+
+// Password-free email one-time-code sign-in.
+$("email-code-toggle").addEventListener("click",()=>{
+ $("auth-form").classList.add("hidden");
+ $("signup").classList.add("hidden");
+ $("forgot-password").classList.add("hidden");
+ $("email-code-toggle").classList.add("hidden");
+ $("email-code-form").classList.remove("hidden");
+ $("email-code").value="";
+ notice("Enter your email address above, then request a one-time sign-in code.");
+});
+$("cancel-email-code").addEventListener("click",()=>{
+ $("email-code-form").classList.add("hidden");
+ $("auth-form").classList.remove("hidden");
+ $("signup").classList.remove("hidden");
+ $("forgot-password").classList.remove("hidden");
+ $("email-code-toggle").classList.remove("hidden");
+ notice("Back to password sign-in.");
+});
+$("send-email-code").addEventListener("click",async()=>{
+ if(!db)return notice("BLOOM's sign-in service isn't available. Reload the page and try again.");
+ const email=$("email").value.trim();
+ if(!email){notice("Enter your email address above first.");$("email").focus();return;}
+ const button=$("send-email-code");button.disabled=true;button.textContent="Sending…";
+ notice("Requesting your secure sign-in code…");
+ try{
+  const {error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+  if(error){notice(bloomFriendlyAuthError(error,"We couldn't send a sign-in code."));return;}
+  notice("If this email belongs to a BLOOM account, a 6-digit sign-in code will arrive shortly. Check your inbox and spam folder.");
+  $("email-code").focus();
+ }catch(error){notice(bloomFriendlyAuthError(error,"We couldn't send a sign-in code."));}
+ finally{button.disabled=false;button.textContent="Resend sign-in code";}
+});
+$("verify-email-code").addEventListener("click",async()=>{
+ if(!db)return notice("BLOOM's sign-in service isn't available. Reload the page and try again.");
+ const email=$("email").value.trim(),token=$("email-code").value.trim();
+ if(!email)return notice("Enter the email address you requested the code for.");
+ if(!/^\\d{6}$/.test(token))return notice("Enter the 6-digit code from your email.");
+ const button=$("verify-email-code");button.disabled=true;button.textContent="Verifying…";
+ bloomRememberLogin=$("stay-logged-in")?.checked!==false;
+ notice("Verifying your email code…");
+ try{
+  const {data,error}=await db.auth.verifyOtp({email,token,type:"email"});
+  if(error){notice(bloomFriendlyAuthError(error,"That code couldn't be verified. Check it and try again, or request a new code."));return;}
+  if(!data?.user){notice("BLOOM couldn't verify your account. Please request a new code.");return;}
+  user=data.user;notice("Email verified. Opening your BLOOM space…");openApp();
+ }catch(error){notice(bloomFriendlyAuthError(error,"We couldn't verify that code."));}
+ finally{button.disabled=false;button.textContent="Verify code and sign in";}
+});
+
 $("logout").addEventListener("click",async()=>{await db.auth.signOut();location.reload()});
 const templates={
 today:`<div class="grid"><article class="card"><p class="eyebrow">A LITTLE CHECK-IN</p><h2>Your day, your pace.</h2><p>Small steps count. Choose one thing to make today feel good.</p><span class="pill">Daily progress</span></article><article class="card"><p class="eyebrow">TODAY'S FOCUS</p><h2>Make room to bloom</h2><p>Log a habit, move your body, nourish yourself, or take a moment to reset.</p></article><article class="card wide"><h2>Today's habits</h2><div id="today-habits">Loading…</div></article></div>`,
