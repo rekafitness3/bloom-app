@@ -7,11 +7,18 @@ const today = () => new Date().toISOString().slice(0,10);
 const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function notice(s){$("auth-message").textContent=s}
 function toast(s){$("toast").textContent=s;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2600)}
+// Keep the login alive between visits when the user chooses this device.
+let bloomRememberLogin=true;
+const bloomAuthStorage={
+ getItem(key){return localStorage.getItem(key)||sessionStorage.getItem(key)},
+ setItem(key,value){const target=bloomRememberLogin?localStorage:sessionStorage;const other=bloomRememberLogin?sessionStorage:localStorage;target.setItem(key,value);other.removeItem(key)},
+ removeItem(key){localStorage.removeItem(key);sessionStorage.removeItem(key)}
+};
 if(SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith("PASTE_")){
-  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-  db.auth.getSession().then(({data})=>{if(data.session){user=data.session.user;openApp()}});
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:bloomAuthStorage}});
+  db.auth.getSession().then(({data,error})=>{if(error){notice("Please sign in again to continue.");return;}if(data.session){user=data.session.user;openApp()}});
 }else notice("Setup needed: add your Supabase project URL and publishable key to app.js before signing in.");
-$("auth-form").addEventListener("submit",async e=>{e.preventDefault();if(!db)return notice("Please complete the Supabase connection first.");const {data,error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error)return notice(error.message);user=data.user;openApp()});
+$("auth-form").addEventListener("submit",async e=>{e.preventDefault();if(!db)return notice("Please complete the Supabase connection first.");bloomRememberLogin=$("stay-logged-in")?.checked!==false;const {data,error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error)return notice(error.message);user=data.user;openApp()});
 $("signup").addEventListener("click",async()=>{if(!db)return notice("Please complete the Supabase connection first.");const {data,error}=await db.auth.signUp({email:$("email").value,password:$("password").value});notice(error?error.message:(data.session?"Account created.":"Check your email to confirm your BLOOM account."))});
 // Expose a direct button handler as a fallback for mobile browsers.
 window.bloomForgotPassword=async function(event){
