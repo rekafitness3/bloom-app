@@ -1274,3 +1274,78 @@ html[data-theme="performance"] .portion-actions{background:linear-gradient(180de
  .portion-actions{display:grid;grid-template-columns:1fr}
  .portion-actions button{width:100%}
 }
+
+
+/* PREMIUM WELCOME + GRAPHITE FINISH */
+.welcome::before,.welcome::after{content:none!important;display:none!important}
+.welcome-dumbbell{display:none!important}
+.welcome{
+ min-height:218px;padding:clamp(28px,4vw,46px)!important;
+ display:flex;flex-direction:column;justify-content:center;gap:0;
+ position:relative;isolation:isolate;overflow:hidden;
+ background:
+  radial-gradient(ellipse at 86% 12%,color-mix(in srgb,var(--accent) 17%,transparent),transparent 43%),
+  linear-gradient(118deg,color-mix(in srgb,var(--white) 93%,var(--accent) 7%),var(--white) 58%,color-mix(in srgb,var(--white) 84%,var(--line) 16%))!important;
+ border:1px solid color-mix(in srgb,var(--line) 75%,var(--accent) 25%)!important;
+ box-shadow:0 22px 50px #0000000c,inset 0 1px #ffffffa8!important;
+}
+.welcome-kicker{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.welcome-rule{width:27px;height:1px;background:var(--accent);opacity:.8}
+.welcome .eyebrow{margin:0;letter-spacing:.19em;font-size:10px}
+.welcome h2{font-size:clamp(29px,3.2vw,42px)!important;line-height:1.12;letter-spacing:-.045em!important;margin:0 0 12px!important;max-width:700px}
+.welcome>p:not(.eyebrow){max-width:620px;line-height:1.7;margin:0!important;font-size:14px}
+.welcome-index{position:absolute;right:26px;bottom:22px;font-size:9px;letter-spacing:.18em;color:var(--muted);opacity:.72}
+html[data-theme="performance"] body{
+ background-color:#11161b!important;
+ background-image:
+  radial-gradient(ellipse at 12% 4%,#6675813b 0%,transparent 34%),
+  radial-gradient(ellipse at 88% 18%,#59636d29 0%,transparent 38%),
+  radial-gradient(ellipse at 48% 100%,#39434c2b 0%,transparent 48%),
+  repeating-linear-gradient(118deg,#ffffff07 0 1px,transparent 1px 7px),
+  linear-gradient(145deg,#1a2026 0%,#11171d 48%,#202830 100%)!important;
+}
+html[data-theme="performance"] main{
+ background:
+  radial-gradient(ellipse at 55% 0%,#ffffff05,transparent 62%),
+  linear-gradient(90deg,transparent,#ffffff02,transparent);
+}
+html[data-theme="performance"] .sidebar{
+ background:linear-gradient(180deg,#252d35 0%,#171e24 48%,#10161b 100%)!important;
+ border-right:1px solid #414c56!important;
+ box-shadow:inset -1px 0 #ffffff0c,8px 0 28px #0003!important;
+}
+html[data-theme="performance"] .card:not(.welcome){
+ background:
+  radial-gradient(ellipse at 100% 0%,#ffffff0b,transparent 48%),
+  linear-gradient(145deg,#29323a 0%,#202830 52%,#1a2229 100%)!important;
+ border-color:#46515b!important;
+ box-shadow:0 18px 44px #0006,inset 0 1px #ffffff10,inset 0 -1px #0004!important;
+}
+html[data-theme="performance"] .welcome{
+ background:
+  radial-gradient(ellipse at 92% 8%,#aebbc72b,transparent 40%),
+  linear-gradient(115deg,#39444e 0%,#29333c 46%,#202a32 100%)!important;
+ border:1px solid #586570!important;
+ box-shadow:0 26px 60px #0006,inset 0 1px #ffffff20,inset 0 -1px #0004!important;
+}
+html[data-theme="performance"] .welcome .eyebrow{color:#c4cdd4!important}
+html[data-theme="performance"] .welcome h2{color:#f5f7f8!important}
+html[data-theme="performance"] .welcome>p:not(.eyebrow){color:#c1cbd2!important}
+html[data-theme="performance"] .welcome-rule{background:#b7c2ca}
+html[data-theme="performance"] .welcome-index{color:#c0c9d0}
+html[data-theme="performance"] .nav.active,
+html[data-theme="performance"] .nav:hover{
+ background:linear-gradient(90deg,#3b4650,#303a43)!important;
+ color:#f4f6f8!important;
+ box-shadow:inset 3px 0 #aeb9c2, inset 0 1px #ffffff0b!important;
+}
+html[data-theme="performance"] .nav.active::before,
+html[data-theme="performance"] .nav.active::after{background:#aeb9c2!important;border-color:#aeb9c2!important}
+html[data-theme="performance"] .nav{border-left:3px solid transparent!important}
+html[data-theme="performance"] .nav.active{border-left-color:#aeb9c2!important}
+html[data-theme="performance"] .primary{background:linear-gradient(135deg,#e4e8eb,#b6c0c8)!important;color:#161d23!important}
+html[data-theme="performance"] .secondary{background:linear-gradient(145deg,#3b4650,#29323a)!important;border-color:#56636e!important}
+@media(max-width:640px){
+ .welcome{min-height:190px;padding:25px!important}
+ .welcome-index{right:18px;bottom:15px;font-size:8px}
+}
