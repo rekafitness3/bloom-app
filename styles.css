@@ -1460,3 +1460,18 @@ html[data-theme="midnight"] .diary-meal-slot{background:#40342e;border-color:#65
 /* Measurement selector in the food portion calculator */
 .portion-input-row select{min-width:76px;max-width:100px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface,var(--card));color:var(--text);font:inherit;font-weight:650;text-align:center}
 .portion-input-row input{min-width:0;flex:1}
+
+/* BLOOM notification and daily reminder settings */
+.reminder-settings-card{display:grid;gap:14px}
+.reminder-permission-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--cream)}
+.reminder-status{font-size:12px;color:var(--muted);line-height:1.5}
+.reminder-settings-form{display:grid;gap:10px}
+.reminder-setting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--white)}
+.reminder-setting>label{display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer}
+.reminder-setting>label input{width:17px;height:17px;accent-color:var(--accent);flex:0 0 auto}
+.reminder-setting>label span{display:grid;gap:3px}
+.reminder-setting b{font-size:13px;color:var(--ink)}
+.reminder-setting small{font-size:11px;color:var(--muted);line-height:1.4}
+.reminder-setting>input[type=time]{width:112px;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--white);color:var(--ink);font:inherit;font-size:12px}
+.reminder-note{font-size:11px!important;line-height:1.6;color:var(--muted)!important;margin:0}
+@media(max-width:560px){.reminder-permission-row,.reminder-setting{align-items:flex-start;flex-direction:column}.reminder-setting>input[type=time]{width:100%}.reminder-permission-row .primary{width:100%}}
