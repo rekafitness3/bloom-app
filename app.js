@@ -215,14 +215,16 @@ async function bloomSearch(query){
  status.textContent="Searching UK foods and supermarket products…";
  results.innerHTML='<div class="food-search-loading"><span class="loading-dot"></span><span>Finding matching foods…</span></div>';
  if(button){button.disabled=true;button.textContent="Searching…";}
+ const requestedAldi=/\\baldi\\b/i.test(clean);
+ const searchText=clean.replace(/\\baldi\\b/ig,"").trim()||clean;
  let localResults=[];
  try{
   const foods=await bloomLoadFoodDatabase();
-  localResults=bloomLocalFoodSearch(clean,foods);
+  // Retailer names are filters, not food-name tokens: "Aldi orange juice"
+  // should still return the generic orange-juice nutrition entry as a fallback.
+  localResults=bloomLocalFoodSearch(searchText,foods);
  }catch(e){console.warn("BLOOM generic food database:",e);}
  let productResults=[];
- const requestedAldi=/\\baldi\\b/i.test(clean);
- const searchText=clean.replace(/\\baldi\\b/ig,"").trim()||clean;
  try{
   const fields="product_name,generic_name,brands,nutriments,code,lang,languages_tags,countries_tags,quantity,serving_size,complete,completeness,unique_scans_n,scans_n,last_modified_t";
   const allProducts=[];
