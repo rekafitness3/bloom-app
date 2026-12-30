@@ -1005,3 +1005,28 @@ html[data-theme="espresso"] .water-card{
 .photo-file-name{margin:-5px 0 4px!important}
 .photo-tracker .photo-form{gap:12px}
 @media(max-width:560px){.photo-upload-control{align-items:flex-start;flex-wrap:wrap}.photo-upload-control input[type="file"]{font-size:10px}}
+
+
+/* BLOOM nutrition — saved favourites and clearer everyday actions. */
+.saved-foods-card{padding:clamp(20px,3vw,30px);background-image:linear-gradient(145deg,color-mix(in srgb,var(--white) 97%,transparent),color-mix(in srgb,var(--surface-soft,var(--cream)) 55%,var(--white)))!important}
+.food-favourites-list{display:grid;gap:9px;margin-top:16px}
+.food-favourite{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--surface-soft,var(--cream)) 64%,var(--white))}
+.food-favourite-copy{display:grid;gap:5px;min-width:0}
+.food-favourite-copy b{font-size:13px;overflow-wrap:anywhere}
+.food-favourite-copy small{font-size:11px;color:var(--muted)}
+.food-favourite-actions,.portion-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.food-favourite-actions .secondary{padding:9px 15px}
+.portion-actions{margin-top:14px}
+.portion-actions .primary{flex:1}
+.portion-actions .secondary{white-space:nowrap}
+html[data-theme="espresso"] .saved-foods-card{background:linear-gradient(145deg,#fbf7ef,#f1e8da)!important;border-color:#dfd1bd!important}
+html[data-theme="espresso"] .food-favourite{background:linear-gradient(145deg,#fffaf2,#f2e9dc)!important;border-color:#dfd1bd!important;color:#4d342a}
+html[data-theme="espresso"] .food-favourite-copy small{color:#8b786a!important}
+html[data-theme="performance"] .saved-foods-card{background:linear-gradient(145deg,#293138,#20272d)!important;border-color:#424d56!important}
+html[data-theme="performance"] .food-favourite{background:linear-gradient(145deg,#303941,#242b31)!important;border-color:#46515a!important;color:#edf1f4}
+@media(max-width:560px){
+ .food-favourite{align-items:flex-start;flex-direction:column}
+ .food-favourite-actions{width:100%;justify-content:flex-start}
+ .portion-actions{align-items:stretch;flex-direction:column}
+ .portion-actions>*{width:100%}
+}
