@@ -904,3 +904,40 @@ html[data-theme="performance"] .delete-item:hover{background:#303941!important;c
  html[data-theme="performance"] .nutrition-diary-card,
  html[data-theme="performance"] .water-card{padding:19px}
 }
+
+
+/* ESPRESSO CLUB — keep every nutrition surface in the warm cream palette. */
+html[data-theme="espresso"] .food-result,
+html[data-theme="espresso"] .meal-group,
+html[data-theme="espresso"] .planned-meal,
+html[data-theme="espresso"] .portion-panel,
+html[data-theme="espresso"] .barcode-tools,
+html[data-theme="espresso"] .portion-nutrition div{
+  background:linear-gradient(145deg,#fbf7ef,#f1e8da)!important;
+  color:#382a24!important;border-color:#dfd1bd!important;
+}
+html[data-theme="espresso"] .food-result:hover{
+  background:linear-gradient(145deg,#fffaf1,#eee2d0)!important;border-color:#b89b67!important;
+}
+html[data-theme="espresso"] .food-result b,
+html[data-theme="espresso"] .food-result strong,
+html[data-theme="espresso"] .portion-nutrition b,
+html[data-theme="espresso"] .meal-group-heading h3{color:#4d342a!important}
+html[data-theme="espresso"] .food-result small,
+html[data-theme="espresso"] .food-result em,
+html[data-theme="espresso"] .portion-panel small{color:#8b786a!important}
+html[data-theme="espresso"] .nutrition-search input,
+html[data-theme="espresso"] .barcode-manual input,
+html[data-theme="espresso"] .portion-input-row input,
+html[data-theme="espresso"] .meal-type-label select,
+html[data-theme="espresso"] .manual-food-grid input,
+html[data-theme="espresso"] .manual-food-grid select,
+html[data-theme="espresso"] .goal-form input{
+  background:#fbf7ef!important;color:#382a24!important;border-color:#ded1c1!important;
+}
+html[data-theme="espresso"] .nutrition-progress,
+html[data-theme="espresso"] .macro-item .week-track{background:#e8ddce!important}
+html[data-theme="espresso"] .nutrition-progress i,
+html[data-theme="espresso"] .macro-item .week-track i{background:linear-gradient(90deg,#a1845a,#c5ae84)!important}
+html[data-theme="espresso"] .manual-food-details,
+html[data-theme="espresso"] .meal-group-heading{border-color:#ded1c1!important}
