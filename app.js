@@ -215,8 +215,9 @@ async function bloomSearch(query){
  status.textContent="Searching UK foods and supermarket products…";
  results.innerHTML='<div class="food-search-loading"><span class="loading-dot"></span><span>Finding matching foods…</span></div>';
  if(button){button.disabled=true;button.textContent="Searching…";}
- const requestedAldi=/\\baldi\\b/i.test(clean);
- const searchText=clean.replace(/\\baldi\\b/ig,"").trim()||clean;
+ const queryWords=clean.split(" ").filter(Boolean);
+ const requestedAldi=queryWords.some(word=>word.toLowerCase()==="aldi");
+ const searchText=queryWords.filter(word=>word.toLowerCase()!=="aldi").join(" ")||clean;
  let localResults=[];
  try{
   const foods=await bloomLoadFoodDatabase();
