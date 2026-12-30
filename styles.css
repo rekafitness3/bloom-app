@@ -1030,3 +1030,65 @@ html[data-theme="performance"] .food-favourite{background:linear-gradient(145deg
  .portion-actions{align-items:stretch;flex-direction:column}
  .portion-actions>*{width:100%}
 }
+
+
+/* BLOOM ATELIER — quieter, more luxurious surfaces across every theme. */
+.welcome::before{content:none!important;display:none!important}
+.welcome::after{content:"";position:absolute;right:30px;top:24px;width:112px;height:112px;border:1px solid color-mix(in srgb,var(--ink) 13%,transparent);border-radius:50%;pointer-events:none;opacity:.7}
+.welcome::after{background:radial-gradient(circle at center,transparent 48%,color-mix(in srgb,var(--ink) 5%,transparent) 49% 50%,transparent 51%),linear-gradient(135deg,transparent 49.5%,color-mix(in srgb,var(--ink) 12%,transparent) 50%,transparent 50.5%)}
+.welcome{isolation:isolate;padding:clamp(30px,4vw,48px)!important;min-height:210px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.welcome .eyebrow{letter-spacing:.19em;font-size:10px;font-weight:750}
+.welcome h2{font-size:clamp(27px,3.4vw,42px);line-height:1.08;max-width:720px;letter-spacing:-.045em}
+.welcome>p:last-child{max-width:610px;line-height:1.7;opacity:.84}
+.card{backdrop-filter:saturate(112%);-webkit-backdrop-filter:saturate(112%)}
+.card:not(.welcome){box-shadow:0 12px 34px #17120b0a,inset 0 1px #ffffff55}
+.primary,.secondary{border-radius:12px;letter-spacing:.015em;font-weight:650}
+.nav{border-radius:12px}
+input,textarea,select{border-radius:12px}
+.theme-choice{border-radius:17px}
+.card-heading{align-items:center}
+.card h2{letter-spacing:-.035em}
+#content .grid{gap:19px}
+@media(max-width:720px){.welcome{min-height:185px;padding:25px!important}.welcome::after{width:76px;height:76px;right:18px;top:18px}.welcome h2{max-width:85%;font-size:29px}.welcome>p:last-child{max-width:90%}}
+
+/* ONYX — a more masculine, architectural performance-club identity. */
+html[data-theme="performance"]{
+ --cream:#0b0e11;--white:#151a1f;--ink:#edf0f2;--muted:#9ca6af;
+ --line:#303941;--blush:#252d34;--pink:#c2cbd2;--brown:#e0e5e9;
+ --accent:#b8c2ca;--accent-strong:#e4e9ed;--surface-soft:#20272e;
+ --surface-raised:#171d22;--gold:#aab5be;
+}
+html[data-theme="performance"] body{
+ background-color:#0b0e11;
+ background-image:radial-gradient(ellipse at 50% -10%,#3b46501c,transparent 48%),repeating-linear-gradient(118deg,#ffffff03 0 1px,transparent 1px 7px),linear-gradient(180deg,#0d1114,#0a0d10 75%);
+}
+html[data-theme="performance"] .welcome{
+ min-height:250px;padding:clamp(34px,5vw,58px)!important;
+ background:linear-gradient(115deg,#252e36 0%,#171e24 48%,#11171c 100%)!important;
+ border:1px solid #46515b!important;box-shadow:0 22px 55px #0009,inset 0 1px #ffffff10!important;
+}
+html[data-theme="performance"] .welcome::after{
+ width:180px;height:180px;right:clamp(25px,5vw,70px);top:50%;transform:translateY(-50%);
+ border:1px solid #aebbc522;border-radius:50%;opacity:1;
+ background:radial-gradient(circle,transparent 58%,#c5d0d808 59% 60%,transparent 61%),radial-gradient(circle,transparent 74%,#c5d0d80d 75% 76%,transparent 77%),linear-gradient(135deg,transparent 49.7%,#c5d0d81a 50%,transparent 50.3%);
+}
+html[data-theme="performance"] .welcome .eyebrow{color:#aebbc5!important;letter-spacing:.24em}
+html[data-theme="performance"] .welcome h2{font-size:clamp(30px,4vw,48px);font-weight:650;letter-spacing:-.045em;color:#f1f4f6!important}
+html[data-theme="performance"] .welcome>p:last-child{color:#b7c0c7!important;max-width:570px}
+html[data-theme="performance"] .card,
+html[data-theme="performance"] .theme-choice{
+ background:linear-gradient(145deg,#1d252c 0%,#151b20 72%,#171e24 100%);
+ border:1px solid #303b44;color:#e9edf0;
+ box-shadow:0 18px 42px #0007,inset 0 1px #ffffff09;
+}
+html[data-theme="performance"] .card::after{background:linear-gradient(135deg,#ffffff0a,transparent 42%),repeating-linear-gradient(135deg,transparent 0 11px,#ffffff02 11px 12px);opacity:.8}
+html[data-theme="performance"] .sidebar{background:linear-gradient(180deg,#171e24,#0d1216)!important;border-right:1px solid #303941!important}
+html[data-theme="performance"] .primary{background:linear-gradient(135deg,#dce2e7,#aeb9c2)!important;color:#11171b!important;border:1px solid #e5eaee!important}
+html[data-theme="performance"] .secondary,html[data-theme="performance"] .mobile-menu-toggle{background:linear-gradient(145deg,#303a43,#202830)!important;border:1px solid #48545e!important;color:#e8edf0!important}
+html[data-theme="performance"] .nav.active,html[data-theme="performance"] .nav:hover{background:linear-gradient(90deg,#303b44,#242d35)!important;color:#f4f6f8!important}
+html[data-theme="performance"] .card h2,html[data-theme="performance"] .metric,html[data-theme="performance"] .text-button{color:#e6ebef!important}
+html[data-theme="performance"] .eyebrow{color:#a8b3bc!important}
+html[data-theme="performance"] .card p{color:#aeb8c0}
+html[data-theme="performance"] .stat-card .metric{font-weight:650;letter-spacing:-.055em}
+html[data-theme="performance"] .theme-choice.selected{border-color:#b8c2ca!important;box-shadow:0 0 0 1px #b8c2ca66,0 14px 32px #0007!important}
+html[data-theme="performance"] .welcome::before{display:none!important;content:none!important}
