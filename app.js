@@ -256,7 +256,7 @@ async function loadProgress(){
  const latestWeight=weightRows[weightRows.length-1],firstWeight=weightRows[0],latestWaist=waistRows[waistRows.length-1],firstWaist=waistRows[0];
  $("progress-latest-weight").textContent=latestWeight?bloomFmt(latestWeight.weight)+" kg":"—";
  $("progress-weight-change").textContent=weightRows.length>1?((Number(latestWeight.weight)-Number(firstWeight.weight)>0?"+":"")+bloomFmt(Number(latestWeight.weight)-Number(firstWeight.weight))+" kg since first check-in"):"Add another check-in to see your trend";
- $("progress-waist-change").textContent=waistRows.length>1?((Number(latestWaist.waist)-Number(firstWaist.waist)>0?"+":"")+bloomFmt(Number(latestWaist.waist)-Number(firstWaist.waist))+" cm":"—";
+ $("progress-waist-change").textContent=waistRows.length>1?((Number(latestWaist.waist)-Number(firstWaist.waist)>0?"+":"")+bloomFmt(Number(latestWaist.waist)-Number(firstWaist.waist))+" cm"):"—";
  const trend=$("progress-measurement-trend");
  if(trend){const rows=weightRows.slice(-8),values=rows.map(x=>Number(x.weight)),min=Math.min(...values),max=Math.max(...values),range=Math.max(1,max-min);trend.innerHTML=rows.length?'<div class="progress-trend-summary"><span>'+bloomDateLabel(rows[0].date,{day:"numeric",month:"short"})+'</span><b>'+bloomFmt(rows[0].weight)+' kg</b><span class="progress-trend-spacer"></span><span>'+bloomDateLabel(rows[rows.length-1].date,{day:"numeric",month:"short"})+'</span><b>'+bloomFmt(rows[rows.length-1].weight)+' kg</b></div><div class="progress-weight-chart">'+rows.map(x=>'<div class="progress-weight-point"><span>'+bloomFmt(x.weight)+'</span><i style="height:'+Math.max(12,((Number(x.weight)-min)/range)*100)+'%"></i><small>'+bloomDateLabel(x.date,{day:"numeric",month:"short"})+'</small></div>').join("")+'</div>':'<p class="empty-meal">Your weight trend will appear after your first check-in.</p>';} 
  $("progress-chart").innerHTML=days.map(d=>{const n=workouts.filter(x=>x.workout_date===d).length,k=meals.filter(x=>x.meal_date===d).reduce((v,x)=>v+Number(x.calories||0),0);return '<div class="activity-row"><span>'+new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric"})+'</span><div class="activity-bars"><div class="activity-bar"><i style="width:'+Math.min(n*50,100)+'%"></i></div><small>'+(n?n+" workout(s)":"No workout logged")+'</small><div class="activity-bar food"><i style="width:'+(k?Math.min(k/25,100):0)+'%"></i></div><small>'+(k?k.toLocaleString()+" kcal":"No food logged")+'</small></div></div>'}).join("");
@@ -935,12 +935,26 @@ show=function(page){
 async function loadMeals(){
  const {data,error}=await db.from("meals").select("*").eq("meal_date",today()).order("created_at");
  if(error)return toast(error.message);
- const meals=data||[],types=["Breakfast","Lunch","Dinner","Snack"];
- const total=meals.reduce((n,m)=>n+Number(m.calories||0),0);
- $("cal-total").textContent=total.toLocaleString("en-GB");
+ const meals=data||[],types=["Breakfast","Lunch","Dinner","Snack"],goals=bloomNutritionGoals();
+ const totals={calories:0,protein:0,carbs:0,fats:0,fibre:0};
+ meals.forEach(m=>bloomNutrients.forEach(k=>totals[k]+=Number(m[k]||0)));
+ const target=Number(goals.calories)||0;
+ $("nutrition-date").textContent=new Date(today()+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+ $("cal-total").textContent=Math.round(totals.calories).toLocaleString("en-GB");
+ $("cal-goal-display").textContent=target?target.toLocaleString("en-GB")+" kcal":"Not set";
+ $("cal-remaining").textContent=target?(target>=totals.calories?Math.round(target-totals.calories).toLocaleString("en-GB")+" kcal left":Math.round(totals.calories-target).toLocaleString("en-GB")+" kcal over target"):"Add your daily calorie target";
+ $("cal-progress").style.width=Math.min(100,target?totals.calories/target*100:0)+"%";
+ $("macro-summary").innerHTML=[["Protein","protein"],["Carbs","carbs"],["Fat","fats"]].map(([label,key])=>'<div class="macro-item"><b>'+bloomFmt(totals[key])+'g</b><span>'+label+(goals[key]?' / '+bloomFmt(goals[key])+'g':'')+'</span>'+(goals[key]?'<div class="week-track"><i style="width:'+Math.min(100,totals[key]/goals[key]*100)+'%"></i></div>':'')+'</div>').join("");
  const count=$("diary-item-count");if(count)count.textContent=meals.length+" "+(meals.length===1?"food":"foods");
  $("meal-list").innerHTML=types.map(type=>{
-  const entries=meals.filter(m=>String(m.meal_type||"").toLowerCase()===type.toLowerCase());
-  return '<section class="diary-meal-slot"><div class="diary-meal-heading"><div><span class="diary-meal-mark">'+({Breakfast:"01",Lunch:"02",Dinner:"03",Snack:"04"}[type])+'</span><div><h3>'+type+'</h3><small>'+entries.length+' '+(entries.length===1?"item":"items")+'</small></div></div><button type="button" class="primary diary-log-button" data-log-meal="'+type+'">＋ Log</button></div>'+(entries.length?'<div class="diary-meal-entries">'+entries.map(m=>'<div class="diary-food-entry"><div><b>'+esc(m.name)+'</b><small>'+Math.round(Number(m.calories)||0)+' kcal · P '+bloomFmt(m.protein)+'g · C '+bloomFmt(m.carbs)+'g · F '+bloomFmt(m.fats)+'g</small></div><div class="diary-food-actions"><button type="button" class="text-button" data-edit-food="'+m.id+'">Edit</button><button type="button" class="text-button" data-delete-food="'+m.id+'">Remove</button></div></div>').join("")+'</div>':'<p class="diary-meal-empty">Nothing logged yet.</p>')+'</section>';
+  const entries=meals.filter(m=>String(m.meal_type||"Snack").toLowerCase()===type.toLowerCase());
+  const sum=entries.reduce((acc,m)=>{["calories","protein","carbs","fats"].forEach(k=>acc[k]+=Number(m[k]||0));return acc;},{calories:0,protein:0,carbs:0,fats:0});
+  return '<section class="diary-meal-slot"><div class="diary-meal-heading"><div><span class="diary-meal-mark">'+({Breakfast:"01",Lunch:"02",Dinner:"03",Snack:"04"}[type])+'</span><div><h3>'+type+'</h3><small>'+entries.length+' '+(entries.length===1?"item":"items")+' · '+Math.round(sum.calories)+' kcal</small></div></div><button type="button" class="primary diary-log-button" data-log-meal="'+type+'">＋ Log food</button></div>'+(entries.length?'<div class="diary-meal-entries">'+entries.map(m=>'<div class="diary-food-entry"><div><b>'+esc(m.name)+'</b><small>'+Math.round(Number(m.calories)||0)+' kcal · P '+bloomFmt(m.protein)+'g · C '+bloomFmt(m.carbs)+'g · F '+bloomFmt(m.fats)+'g</small></div><div class="diary-food-actions"><button type="button" class="text-button" data-edit-food="'+m.id+'">Edit</button><button type="button" class="text-button" data-delete-food="'+m.id+'">Remove</button></div></div>').join("")+'</div>':'<p class="diary-meal-empty">Nothing logged yet. Tap Log food to add your first item.</p>')+'<div class="diary-meal-macros"><span>P <b>'+bloomFmt(sum.protein)+'g</b></span><span>C <b>'+bloomFmt(sum.carbs)+'g</b></span><span>F <b>'+bloomFmt(sum.fats)+'g</b></span></div></section>';
  }).join("");
+ const water=Number(user.user_metadata?.bloom_water?.[today()]||0);$("water-total").textContent=(water/1000).toFixed(2)+" L";$("water-progress").style.width=Math.min(100,water/2000*100)+"%";
+ const form=$("nutrition-goals-form");form.elements.namedItem("calories").value=goals.calories||"";
+ const macroValues=["protein","carbs","fats"].some(k=>Number(goals[k])>0)?goals:bloomMacroValues(goals.calories);
+ ["protein","carbs","fats"].forEach(k=>form.elements.namedItem(k).value=Number(macroValues[k]||0).toFixed(1));
+ const macroCheck=$("macro-calorie-check");if(macroCheck&&goals.calories){const actual=bloomMacroCalories(macroValues);macroCheck.textContent="Macros provide "+Math.round(actual)+" of "+Math.round(goals.calories)+" kcal";macroCheck.classList.toggle("is-balanced",Math.abs(actual-goals.calories)<=2);macroCheck.classList.toggle("is-unbalanced",Math.abs(actual-goals.calories)>2);}
+ bloomRenderFoodFavourites();
 }
