@@ -1092,3 +1092,34 @@ html[data-theme="performance"] .card p{color:#aeb8c0}
 html[data-theme="performance"] .stat-card .metric{font-weight:650;letter-spacing:-.055em}
 html[data-theme="performance"] .theme-choice.selected{border-color:#b8c2ca!important;box-shadow:0 0 0 1px #b8c2ca66,0 14px 32px #0007!important}
 html[data-theme="performance"] .welcome::before{display:none!important;content:none!important}
+
+
+/* LUXURY FINISH — stronger material detail, restrained typography and no heart motifs. */
+.avatar.profile-shortcut{display:grid;place-items:center}
+.avatar.profile-shortcut svg{width:21px;height:21px;display:block}
+.welcome-dumbbell{
+ position:absolute;right:clamp(24px,5vw,76px);top:50%;transform:translateY(-50%);
+ width:clamp(92px,12vw,150px);height:auto;opacity:.13;pointer-events:none;
+}
+html[data-theme="performance"] .welcome-dumbbell{
+ color:#dce4ea;opacity:.42;filter:drop-shadow(0 8px 18px #0008);
+}
+html[data-theme="performance"] .welcome::after{display:none}
+html[data-theme="performance"] .welcome{position:relative;overflow:hidden}
+html[data-theme="performance"] .welcome h2{max-width:720px}
+html[data-theme="performance"] .avatar.profile-shortcut{
+ background:linear-gradient(145deg,#313b44,#171e24)!important;
+ border:1px solid #53606b;color:#e3e9ed;
+}
+html[data-theme="performance"] .welcome-dumbbell{right:clamp(28px,6vw,84px)}
+/* Add a more tactile, premium finish to each theme without changing its identity. */
+.card{border-radius:20px}
+.card:not(.welcome){transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.card:not(.welcome):hover{transform:translateY(-2px)}
+.sidebar{box-shadow:inset -1px 0 #ffffff20}
+.primary,.secondary,.theme-choice,.nav{transition:transform .18s ease,filter .18s ease,background .18s ease}
+.primary:hover,.secondary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+@media(max-width:720px){
+ .welcome-dumbbell{width:74px;right:18px;opacity:.12}
+ html[data-theme="performance"] .welcome-dumbbell{opacity:.28}
+}
