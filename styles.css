@@ -1387,3 +1387,7 @@ html[data-theme="performance"] .secondary{background:linear-gradient(145deg,#3b4
 
 /* Clear, visible feedback on the sign-in screen. */
 .auth-feedback{margin:18px 0 0;padding:12px 14px;border-radius:12px;background:#f4efeb;color:#66534d;font-weight:600;min-height:22px;overflow-wrap:anywhere}.auth-feedback.is-error{background:#fff0ef;border:1px solid #e8b9b4;color:#a12f2a}
+
+
+/* Smart macro target feedback */
+.macro-calorie-check{margin:0;padding:10px 12px;border-radius:10px;background:var(--cream);color:var(--muted);font-size:12px;font-weight:600}.macro-calorie-check.is-balanced{background:#edf4ee;color:#376347}.macro-calorie-check.is-unbalanced{background:#fff0ed;color:#a33c31}.goal-macros{grid-template-columns:repeat(3,minmax(0,1fr))}.goal-macros label{min-width:0}.goal-macros input{width:100%;min-width:0;box-sizing:border-box}.nutrition-goal-card .goal-form{gap:13px}.nutrition-goal-card .goal-form>button{margin-top:2px}@media(max-width:480px){.goal-macros{grid-template-columns:1fr}}
