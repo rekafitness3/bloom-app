@@ -414,7 +414,7 @@ async function bloomSearch(query){
  window.bloomSearchResults=combined.map(x=>x.food);
  if(!combined.length){
   status.textContent=requestedAldi?"No verified Aldi product with complete nutrition data matched. Try the product name without Aldi or scan its barcode.":"No close match with reliable nutrition values was found. Try fewer words or a barcode.";
-  results.innerHTML='<div class="food-empty"><b>No reliable match found</b><span>Try a shorter search, scan the barcode, or use the manual entry option. We won't invent nutrition values.</span></div>';
+  results.innerHTML="<div class=\"food-empty\"><b>No reliable match found</b><span>Try a shorter search, scan the barcode, or use the manual entry option. We won't invent nutrition values.</span></div>";
  }else{
   const branded=combined.filter(x=>x.kind==="branded").length;
   status.textContent=combined.length+" relevant results · "+branded+" branded products and "+(combined.length-branded)+" generic foods. Nutrition is shown per 100g; check the pack for exact branded values.";
