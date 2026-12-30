@@ -1123,3 +1123,129 @@ html[data-theme="performance"] .welcome-dumbbell{right:clamp(28px,6vw,84px)}
  .welcome-dumbbell{width:74px;right:18px;opacity:.12}
  html[data-theme="performance"] .welcome-dumbbell{opacity:.28}
 }
+
+
+/* ONYX REDESIGN — industrial graphite, no circular ornament. */
+html[data-theme="performance"] body{
+ background-color:#090b0e!important;
+ background-image:
+  radial-gradient(ellipse at 50% -18%,#58636d2b 0%,transparent 48%),
+  radial-gradient(ellipse at 92% 70%,#303a4420 0%,transparent 42%),
+  repeating-linear-gradient(112deg,#ffffff08 0 1px,transparent 1px 5px),
+  repeating-linear-gradient(0deg,#ffffff03 0 1px,transparent 1px 38px),
+  linear-gradient(145deg,#101419 0%,#090c0f 52%,#11171c 100%)!important;
+ background-attachment:fixed!important;
+}
+html[data-theme="performance"] main{
+ background-image:linear-gradient(90deg,transparent 0%,#ffffff02 48%,transparent 100%);
+}
+html[data-theme="performance"] .welcome{
+ background:
+  linear-gradient(110deg,#252d35 0%,#1a2128 43%,#11171c 100%),
+  repeating-linear-gradient(135deg,#ffffff08 0 1px,transparent 1px 8px)!important;
+ border:1px solid #3c4852!important;
+ box-shadow:0 26px 65px #000b,inset 0 1px #ffffff14,inset 0 -1px #0008!important;
+}
+html[data-theme="performance"] .welcome::after{display:none!important;content:none!important}
+html[data-theme="performance"] .welcome-dumbbell{
+ width:clamp(104px,14vw,176px);right:clamp(28px,6vw,88px);
+ color:#c7d0d7;opacity:.3;filter:drop-shadow(0 9px 15px #000b);
+}
+html[data-theme="performance"] .card:not(.welcome){
+ background:
+  linear-gradient(145deg,#1b2229 0%,#151b21 60%,#11171c 100%)!important;
+ border:1px solid #303a43!important;
+ box-shadow:0 18px 48px #0008,inset 0 1px #ffffff0b,inset 0 -1px #0008!important;
+}
+html[data-theme="performance"] .card:not(.welcome)::before{
+ content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ background:repeating-linear-gradient(118deg,transparent 0 13px,#ffffff03 13px 14px);
+ opacity:.8;
+}
+html[data-theme="performance"] .sidebar{
+ background:linear-gradient(180deg,#171d23 0%,#0d1217 100%)!important;
+ border-right:1px solid #303a43!important;
+}
+html[data-theme="performance"] .brand{color:#f0f3f5;letter-spacing:.2em}
+html[data-theme="performance"] .mark{background:linear-gradient(145deg,#3b4650,#1a2127)!important;color:#e1e7ec!important;border:1px solid #56616b}
+html[data-theme="performance"] .nav{color:#9ba6af}
+html[data-theme="performance"] .nav.active,
+html[data-theme="performance"] .nav:hover{background:linear-gradient(90deg,#303a43,#202830)!important;color:#f4f6f8!important}
+html[data-theme="performance"] .primary{
+ background:linear-gradient(135deg,#e1e6ea,#aeb8c1)!important;color:#10161b!important;
+ border:1px solid #f0f3f5!important;box-shadow:0 5px 15px #0005,inset 0 1px #fff9!important;
+}
+html[data-theme="performance"] .secondary{
+ background:linear-gradient(145deg,#303a43,#20272e)!important;color:#e3e8ec!important;
+ border:1px solid #46525d!important;
+}
+html[data-theme="performance"] input,
+html[data-theme="performance"] textarea,
+html[data-theme="performance"] select{
+ background:#10161b!important;color:#edf1f4!important;border:1px solid #39444d!important;
+}
+html[data-theme="performance"] input:focus,
+html[data-theme="performance"] textarea:focus,
+html[data-theme="performance"] select:focus{outline:2px solid #8795a0!important;outline-offset:2px}
+html[data-theme="performance"] .pill,
+html[data-theme="performance"] .theme-choice{background:#202830!important;border-color:#3d4852!important;color:#dce2e7!important}
+html[data-theme="performance"] .eyebrow{color:#9eabb5!important}
+html[data-theme="performance"] .welcome .eyebrow{color:#c0cad2!important}
+html[data-theme="performance"] .welcome h2{color:#f4f6f8!important}
+html[data-theme="performance"] .welcome>p:last-child{color:#b8c2ca!important}
+html[data-theme="performance"] .welcome-dumbbell{opacity:.25}
+html[data-theme="performance"] .stat-card .metric{color:#f3f5f7!important}
+html[data-theme="performance"] .card h2,
+html[data-theme="performance"] .card h3{color:#edf1f4!important}
+html[data-theme="performance"] .card p,
+html[data-theme="performance"] .card small{color:#aab4bc}
+html[data-theme="performance"] .week-track,
+html[data-theme="performance"] .nutrition-progress{background:#303a43!important}
+html[data-theme="performance"] .week-track i,
+html[data-theme="performance"] .nutrition-progress i{background:linear-gradient(90deg,#87949e,#d0d7dd)!important}
+html[data-theme="performance"] .food-result,
+html[data-theme="performance"] .planned-meal,
+html[data-theme="performance"] .food-favourite{background:linear-gradient(145deg,#222b33,#171e24)!important;border-color:#39454f!important;color:#e8edf1!important}
+html[data-theme="performance"] .welcome{position:relative;overflow:hidden}
+html[data-theme="performance"] .welcome::before{
+ content:"";position:absolute;right:0;top:0;bottom:0;width:36%;
+ background:repeating-linear-gradient(125deg,transparent 0 12px,#ffffff08 12px 13px);
+ mask-image:linear-gradient(90deg,transparent,#000 45%);
+ pointer-events:none;
+}
+html[data-theme="performance"] .welcome-dumbbell{z-index:1}
+html[data-theme="performance"] .welcome>*:not(.welcome-dumbbell){position:relative;z-index:2}
+
+/* Shared functionality components */
+.strength-tools,.strength-log-form,.saved-meal-form{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.strength-tools input,.strength-tools select{flex:1;min-width:160px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--white);color:var(--ink)}
+.strength-exercise{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.strength-exercise>div{display:grid;gap:4px}.strength-exercise small{color:var(--muted);font-size:11px}
+.strength-log-panel{margin:18px 0;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface-soft,var(--cream))}
+.strength-log-form label,.saved-meal-form label{display:grid;gap:6px;flex:1;min-width:110px;font-size:11px;font-weight:650}
+.strength-log-form input,.saved-meal-form input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--ink)}
+.rest-timer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.rest-timer>b{font-variant-numeric:tabular-nums;font-size:26px;letter-spacing:.06em}
+.saved-meals-card{margin-top:18px}
+.saved-meal-form button{align-self:end}
+.measurement-plot{display:flex;align-items:flex-end;gap:12px;min-height:170px;overflow-x:auto;padding:14px 4px}
+.measurement-plot-point{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;min-width:46px;flex:1}
+.measurement-plot-value{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+.measurement-plot-track{height:105px;width:100%;display:flex;align-items:flex-end;justify-content:center;background:var(--surface-soft,var(--cream));border-radius:8px 8px 3px 3px;overflow:hidden}
+.measurement-plot-track i{width:55%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--accent-strong,var(--accent)),var(--accent));min-height:8px}
+.measurement-plot-point small{font-size:10px;color:var(--muted);white-space:nowrap}
+.weekly-review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.weekly-review-grid>div{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface-soft,var(--cream));display:grid;gap:5px}
+.weekly-review-grid strong{font-size:26px;font-variant-numeric:tabular-nums}
+.weekly-review-grid small{font-size:11px;color:var(--muted)}
+.daily-focus-list{display:grid;gap:10px;margin:14px 0}
+.daily-focus-list label{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-soft,var(--cream))}
+.daily-focus-list input{accent-color:var(--accent)}
+html[data-theme="performance"] .strength-log-panel,
+html[data-theme="performance"] .weekly-review-grid>div,
+html[data-theme="performance"] .daily-focus-list label{background:#202830!important;border-color:#39454f!important}
+html[data-theme="performance"] .strength-tools input,
+html[data-theme="performance"] .strength-tools select,
+html[data-theme="performance"] .strength-log-form input,
+html[data-theme="performance"] .saved-meal-form input{background:#10161b!important;color:#edf1f4!important;border-color:#39444d!important}
+@media(max-width:600px){.weekly-review-grid{grid-template-columns:1fr}.strength-log-form label,.saved-meal-form label{min-width:calc(50% - 8px)}.strength-exercise{align-items:flex-start}.rest-timer{align-items:flex-start}}
