@@ -513,7 +513,7 @@ async function bloomStartScanner(){
  try{
   if(!window.isSecureContext)throw new Error("Camera scanning needs a secure HTTPS connection. Open BLOOM using its GitHub Pages address.");
   if(!navigator.mediaDevices?.getUserMedia)throw new Error("This browser cannot access a camera. Check that you're using the secure BLOOM website.");
-  const formats=ZXing?.BarcodeFormat?[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E,ZXing.BarcodeFormat.CODE_128]:[];
+  const formats=window.ZXing?.BarcodeFormat?[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E,ZXing.BarcodeFormat.CODE_128]:[];
   if(window.ZXing?.BrowserMultiFormatReader&&formats.length){
    const hints=new Map();hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,formats);hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
    bloomZxingReader=new ZXing.BrowserMultiFormatReader(hints,250);
