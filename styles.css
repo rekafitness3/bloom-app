@@ -772,3 +772,135 @@ header h1{letter-spacing:-.035em}
 @media(min-width:721px){.sidebar{position:sticky;top:0;height:100vh;align-self:start}.sidebar nav{gap:5px}.nav{display:flex;align-items:center;gap:10px;transition:background var(--motion-fast) ease,transform var(--motion-fast) ease}.nav:hover{transform:translateX(3px)}}
 @media(max-width:720px){.card{border-radius:19px;padding:18px}.card:hover{transform:none}.welcome::before{font-size:125px;right:10px}.theme-options{gap:8px}.theme-choice{padding:11px}.login-card{border-radius:22px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+
+/* ONYX LUXE — consistent graphite, silver and tactile surfaces. */
+html[data-theme="performance"]{
+  --cream:#101316;--blush:#252b30;--pink:#aeb8c1;--brown:#d9e0e5;
+  --ink:#e7ebee;--muted:#aeb6bd;--line:#3b444c;--white:#191f24;
+  --shadow:0 18px 48px #0009;--accent:#aeb8c1;--accent-strong:#d9e0e5;
+  --surface-soft:#252c32;--surface-raised:#1d242a;--gold:#aeb8c1;color-scheme:dark;
+}
+html[data-theme="performance"] body{
+  background-color:#101316;
+  background-image:radial-gradient(ellipse at 15% 0%,#343d461f,transparent 38%),radial-gradient(ellipse at 90% 35%,#65717b12,transparent 34%),repeating-linear-gradient(135deg,#ffffff04 0 1px,transparent 1px 5px);
+  color:#e7ebee;
+}
+html[data-theme="performance"] .sidebar{
+  background:linear-gradient(160deg,#1c2227,#111619 72%)!important;
+  border-right:1px solid #343d45!important;
+}
+html[data-theme="performance"] .card,
+html[data-theme="performance"] .theme-choice{
+  background:linear-gradient(145deg,#20272d,#171d22 68%,#1a2025);
+  border:1px solid #39434b;color:#e7ebee;
+  box-shadow:0 14px 38px #0005,inset 0 1px #ffffff0a;
+}
+html[data-theme="performance"] .welcome,
+html[data-theme="performance"] .nutrition-hero{
+  background:linear-gradient(120deg,#303941,#20272d 52%,#171d22)!important;
+  border-color:#46515b;color:#edf1f4;
+}
+html[data-theme="performance"] .welcome::before{content:none!important;display:none!important}
+html[data-theme="performance"] .welcome::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.42;
+  background:repeating-linear-gradient(125deg,transparent 0 7px,#ffffff08 7px 8px);
+}
+html[data-theme="performance"] .card::after{
+  background:linear-gradient(135deg,#ffffff0d,transparent 48%),repeating-linear-gradient(135deg,transparent 0 8px,#ffffff03 8px 9px);
+  opacity:.7;
+}
+html[data-theme="performance"] .primary{
+  background:linear-gradient(135deg,#dce2e7,#aeb8c1)!important;color:#171c20!important;
+  border:1px solid #e4e9ed;box-shadow:0 7px 20px #0005;
+}
+html[data-theme="performance"] .secondary,
+html[data-theme="performance"] .mobile-menu-toggle{
+  background:linear-gradient(145deg,#303941,#242b31)!important;color:#e4e9ed!important;border:1px solid #4a555e!important;
+}
+html[data-theme="performance"] .nav,
+html[data-theme="performance"] .sidebar .brand,
+html[data-theme="performance"] .sidebar .eyebrow,
+html[data-theme="performance"] .sidebar .logout{color:#b8c1c8!important}
+html[data-theme="performance"] .nav.active,
+html[data-theme="performance"] .nav:hover{background:#303941!important;color:#f0f3f5!important}
+html[data-theme="performance"] .pill{background:#303941!important;color:#dce2e7!important;border:1px solid #46515a}
+html[data-theme="performance"] .text-button,
+html[data-theme="performance"] .metric,
+html[data-theme="performance"] .card h2,
+html[data-theme="performance"] .nutrition-big-number,
+html[data-theme="performance"] .nutrition-goal-display strong{color:#dce2e7!important}
+html[data-theme="performance"] .eyebrow,
+html[data-theme="performance"] .muted,
+html[data-theme="performance"] .hint,
+html[data-theme="performance"] .card p,
+html[data-theme="performance"] .nutrition-unit,
+html[data-theme="performance"] .nutrition-date,
+html[data-theme="performance"] .nutrition-hint{color:#aeb8c1}
+html[data-theme="performance"] input,
+html[data-theme="performance"] textarea,
+html[data-theme="performance"] select,
+html[data-theme="performance"] .form input,
+html[data-theme="performance"] .form textarea,
+html[data-theme="performance"] .form select,
+html[data-theme="performance"] .nutrition-search input,
+html[data-theme="performance"] .goal-form input,
+html[data-theme="performance"] .manual-food-grid input,
+html[data-theme="performance"] .manual-food-grid select,
+html[data-theme="performance"] .water-add-form input,
+html[data-theme="performance"] .portion-input-row input,
+html[data-theme="performance"] .meal-type-label select,
+html[data-theme="performance"] .barcode-manual input{
+  background:#252d33!important;color:#edf1f4!important;border-color:#4a555e!important;
+}
+html[data-theme="performance"] input::placeholder,
+html[data-theme="performance"] textarea::placeholder{color:#89949d!important}
+html[data-theme="performance"] .food-result,
+html[data-theme="performance"] .meal-group,
+html[data-theme="performance"] .planned-meal,
+html[data-theme="performance"] .portion-panel,
+html[data-theme="performance"] .barcode-tools,
+html[data-theme="performance"] .portion-nutrition div{
+  background:linear-gradient(145deg,#293138,#20272d)!important;color:#edf1f4;border-color:#424d56!important;
+}
+html[data-theme="performance"] .food-result:hover{border-color:#aeb8c1!important;transform:translateY(-1px)}
+html[data-theme="performance"] .nutrition-progress,
+html[data-theme="performance"] .week-track,
+html[data-theme="performance"] .activity-bar{background:#39434b!important}
+html[data-theme="performance"] .nutrition-progress i,
+html[data-theme="performance"] .week-track i,
+html[data-theme="performance"] .activity-bar i{background:linear-gradient(90deg,#78858f,#c4cdd4)!important}
+html[data-theme="performance"] .macro-dot.protein,
+html[data-theme="performance"] .macro-dot.carbs,
+html[data-theme="performance"] .macro-dot.fats{background:#aeb8c1!important}
+html[data-theme="performance"] .mark{background:#303941!important;color:#e1e6ea!important}
+html[data-theme="performance"] .avatar{background:#303941!important;color:#e1e6ea!important;border-color:#4a555e}
+html[data-theme="performance"] .theme-choice.selected{outline-color:#aeb8c1!important;border-color:#aeb8c1!important}
+html[data-theme="performance"] .theme-choice[data-theme="performance"] .swatches i:nth-child(1){background:#101316}
+html[data-theme="performance"] .theme-choice[data-theme="performance"] .swatches i:nth-child(2){background:#aeb8c1}
+html[data-theme="performance"] .theme-choice[data-theme="performance"] .swatches i:nth-child(3){background:#3b444c}
+html[data-theme="performance"] .nutrition-page{gap:22px}
+html[data-theme="performance"] .nutrition-columns{gap:22px}
+html[data-theme="performance"] .nutrition-add-card,
+html[data-theme="performance"] .nutrition-goal-card,
+html[data-theme="performance"] .nutrition-diary-card,
+html[data-theme="performance"] .water-card{padding:27px}
+html[data-theme="performance"] .nutrition-search input{min-height:56px;border-radius:13px}
+html[data-theme="performance"] .food-results{gap:10px}
+html[data-theme="performance"] .food-result{min-height:82px;padding:16px;border-radius:14px}
+html[data-theme="performance"] .food-result b{font-size:14px}
+html[data-theme="performance"] .food-result em,
+html[data-theme="performance"] .food-result small{color:#aeb8c1}
+html[data-theme="performance"] .nutrition-macros{gap:18px}
+html[data-theme="performance"] .macro-item .week-track{background:#39434b}
+html[data-theme="performance"] .manual-food-details,
+html[data-theme="performance"] .meal-group-heading{border-color:#3b444c}
+html[data-theme="performance"] .manual-food-details summary,
+html[data-theme="performance"] .goal-form summary{color:#dce2e7}
+html[data-theme="performance"] .delete-item:hover{background:#303941!important;color:#f1f4f6!important}
+@media(max-width:720px){
+ html[data-theme="performance"] .nutrition-add-card,
+ html[data-theme="performance"] .nutrition-goal-card,
+ html[data-theme="performance"] .nutrition-diary-card,
+ html[data-theme="performance"] .water-card{padding:19px}
+}
