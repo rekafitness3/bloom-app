@@ -568,6 +568,7 @@ function bind(page){
  $("food-macro-edit-form").addEventListener("submit",async e=>{
   e.preventDefault();const f=e.currentTarget,id=f.elements.namedItem("id").value;
   const values={name:f.elements.namedItem("name").value.trim(),calories:Number(f.elements.namedItem("calories").value)||0,protein:Number(f.elements.namedItem("protein").value)||0,carbs:Number(f.elements.namedItem("carbs").value)||0,fats:Number(f.elements.namedItem("fats").value)||0};
+  const nutritionCheck=bloomValidateFoodMacros(values.calories,values.protein,values.carbs,values.fats);if(!nutritionCheck.valid)return toast("These values do not balance: the macros equal about "+Math.round(nutritionCheck.macroKcal)+" kcal. Please check the food packaging.");
   const r=await db.from("meals").update(values).eq("id",id).eq("user_id",user.id);if(r.error)return toast(r.error.message);
   const saved={...(user.user_metadata?.bloom_meal_nutrition||{})},portion=saved[id];
   if(portion){const grams=Math.max(1,Number(portion.grams)||100);saved[id]={...portion,name:values.name,calories:values.calories*100/grams,protein:values.protein*100/grams,carbs:values.carbs*100/grams,fats:values.fats*100/grams};const meta=await db.auth.updateUser({data:{bloom_meal_nutrition:saved}});if(meta.error)return toast(meta.error.message);user=meta.data.user;}
