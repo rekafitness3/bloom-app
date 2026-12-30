@@ -1435,3 +1435,23 @@ html[data-theme="performance"] .diary-meal-mark{background:#252d34;color:#b7c0c8
 html[data-theme="performance"] .diary-meal-macros b,html[data-theme="performance"] .progress-trend-summary b{color:#eef1f4}
 html[data-theme="performance"] .progress-weight-point>i{background:linear-gradient(180deg,#aeb8c1,#56616b)}
 html[data-theme="midnight"] .diary-meal-slot{background:#40342e;border-color:#655448}
+
+
+/* BLOOM reports — calmer editorial layout */
+.reports-page{display:grid;gap:18px}
+.reports-hero{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:178px;padding:clamp(22px,4vw,34px);overflow:hidden;position:relative}
+.reports-hero>div:first-child{max-width:620px;position:relative;z-index:1}
+.reports-hero h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.045em;margin:8px 0}
+.reports-hero p:not(.eyebrow){max-width:520px;color:var(--muted);line-height:1.65;margin:0}
+.reports-hero-mark{width:112px;height:112px;flex:0 0 112px;border:1px solid var(--line);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--surface-soft,var(--cream));box-shadow:inset 0 0 0 7px color-mix(in srgb,var(--line) 28%,transparent)}
+.reports-hero-mark span{font-size:34px;font-weight:750;letter-spacing:-.06em}.reports-hero-mark small{font-size:9px;letter-spacing:.16em;color:var(--muted)}
+.reports-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.report-stat{position:relative;padding:19px;min-width:0}.report-stat .metric{font-size:clamp(26px,3vw,34px);margin:9px 0 3px;font-variant-numeric:tabular-nums}.report-stat>p:last-child{font-size:12px;color:var(--muted);margin:0}.report-stat-icon{position:absolute;right:17px;top:15px;width:29px;height:29px;border-radius:9px;display:grid;place-items:center;background:var(--surface-soft,var(--cream));color:var(--muted);font-size:15px}
+.reports-activity-card{padding:clamp(18px,3vw,26px)}.report-period-label{font-size:10px;letter-spacing:.13em;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:7px 10px;white-space:nowrap}
+.report-timeline{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px}
+.report-day{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:var(--surface-soft,var(--cream))}
+.report-day-date{display:grid;gap:3px;min-width:78px}.report-day-date b{font-size:12px}.report-day-date small{font-size:10px;color:var(--muted)}
+.report-day-details{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.report-activity-tag{font-size:10px;font-weight:650;padding:6px 8px;border-radius:99px;white-space:nowrap}.workout-tag{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--text)}.food-tag{background:color-mix(in srgb,var(--line) 45%,transparent);color:var(--text)}.report-no-activity{font-size:10px;color:var(--muted)}
+.weekly-review-card{padding:clamp(18px,3vw,26px)}.weekly-review-card .hint{line-height:1.6;color:var(--muted)}
+@media(max-width:850px){.reports-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.reports-page{gap:12px}.reports-hero{min-height:145px;padding:19px}.reports-hero-mark{width:78px;height:78px;flex-basis:78px}.reports-hero-mark span{font-size:27px}.reports-hero-mark small{font-size:8px}.report-timeline{grid-template-columns:1fr}.report-day{padding:11px 12px}.report-stat{padding:15px}.report-stat-icon{right:12px;top:12px;width:25px;height:25px}}
