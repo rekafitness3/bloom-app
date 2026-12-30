@@ -18,7 +18,27 @@ if(SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith("PASTE_"
   db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:bloomAuthStorage}});
   db.auth.getSession().then(({data,error})=>{if(error){notice("Please sign in again to continue.");return;}if(data.session){user=data.session.user;openApp()}});
 }else notice("Setup needed: add your Supabase project URL and publishable key to app.js before signing in.");
-$("auth-form").addEventListener("submit",async e=>{e.preventDefault();if(!db)return notice("Please complete the Supabase connection first.");bloomRememberLogin=$("stay-logged-in")?.checked!==false;const {data,error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error)return notice(error.message);user=data.user;openApp()});
+$("auth-form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!db){notice("BLOOM sign-in isn't connected. Please refresh and try again.");return;}
+ const email=$("email").value.trim(),password=$("password").value;
+ if(!email||!password){notice("Enter your email and password to sign in.");return;}
+ const submit=$("auth-form").querySelector('button[type="submit"]');
+ if(submit){submit.disabled=true;submit.textContent="Signing in…";}
+ notice("Signing in to BLOOM…");
+ bloomRememberLogin=$("stay-logged-in")?.checked!==false;
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error){notice(error.message);return;}
+  if(!data?.user){notice("BLOOM couldn't confirm your account. Please check your details and try again.");return;}
+  user=data.user;
+  openApp();
+ }catch(error){
+  notice("We couldn't complete sign-in. "+(error?.message||"Please check your connection and try again."));
+ }finally{
+  if(submit){submit.disabled=false;submit.textContent="Sign in";}
+ }
+});
 $("signup").addEventListener("click",async()=>{if(!db)return notice("Please complete the Supabase connection first.");const {data,error}=await db.auth.signUp({email:$("email").value,password:$("password").value});notice(error?error.message:(data.session?"Account created.":"Check your email to confirm your BLOOM account."))});
 // Expose a direct button handler as a fallback for mobile browsers.
 window.bloomForgotPassword=async function(event){
