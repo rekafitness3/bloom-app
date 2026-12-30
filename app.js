@@ -181,21 +181,32 @@ async function bloomLoadFoodDatabase(){
 }
 function bloomLocalFoodSearch(query,foods){
  const normal=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
- const synonyms={mince:["ground","minced"],minced:["ground","mince"],courgette:["zucchini"],aubergine:["eggplant"],coriander:["cilantro"],prawn:["shrimp"],prawns:["shrimp"],capsicum:["pepper"],swede:["rutabaga"],porridge:["oatmeal"],oatmeal:["porridge"],sweets:["candy"],crisps:["chips"],chips:["crisps"],jacket:["baked"],jacketpotato:["baked potato"],yoghurt:["yogurt"],yogurt:["yoghurt"],fries:["chips"],idli:["steamed rice cake","rice cake"],dosa:["dosai"],sambar:["sambhar"],sambhar:["sambar"],poha:["flattened rice"],upma:["rava upma"],uttapam:["uthappam"],rasam:["south indian soup"],paratha:["parantha"],paneer:["indian cottage cheese"],roti:["chapati"],chapati:["roti"],dal:["dhal","lentils"],dhal:["dal"],chana:["chickpeas"],chole:["chickpea curry"],rajma:["kidney bean curry"],biryani:["rice dish"],kheer:["rice pudding"],pakora:["pakoda"]};
+ const synonyms={mince:["ground","minced"],minced:["ground","mince"],courgette:["zucchini"],aubergine:["eggplant"],coriander:["cilantro"],prawn:["shrimp"],prawns:["shrimp"],capsicum:["pepper"],swede:["rutabaga"],porridge:["oatmeal"],oatmeal:["porridge"],sweets:["candy"],crisps:["chips"],chips:["crisps"],jacket:["baked"],jacketpotato:["baked potato"],yoghurt:["yogurt"],yogurt:["yoghurt"],fries:["chips"],idli:["steamed rice cake","rice cake"],dosa:["dosai"],sambar:["sambhar"],sambhar:["sambar"],poha:["flattened rice"],upma:["rava upma"],uttapam:["uthappam"],rasam:["south indian soup"],paratha:["parantha"],paneer:["indian cottage cheese"],roti:["chapati"],chapati:["roti"],dal:["dhal","lentils"],dhal:["dal"],chana:["chickpeas"],chole:["chickpea curry"],rajma:["kidney bean curry"],biryani:["rice dish"],kheer:["rice pudding"],pakora:["pakoda"],eggplant:["aubergine"],cilantro:["coriander"],shrimp:["prawn","prawns"],chickpea:["chana"],chickpeas:["chana"],lentil:["dal","dhal"],lentils:["dal","dhal"],ricecake:["rice cake"]};
  const normalizedQuery=normal(query),tokens=normalizedQuery.split(" ").filter(Boolean);
  if(!tokens.length)return [];
- const expanded=tokens.map(t=>[t,...(synonyms[t]||[])]);
- const sourceRank={uk_cofid:3,usda_foundation:2,usda_fndds:1,curated_indian:2};
+ const distance=(a,b)=>{if(Math.abs(a.length-b.length)>1)return 2;let prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const row=[i];for(let j=1;j<=b.length;j++)row[j]=Math.min(row[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=row;}return prev[b.length];};
+ const sourceRank={uk_cofid:4,curated_indian:3,usda_foundation:2,usda_fndds:1};
  return foods.map(f=>{
   const name=normal(f.name),parts=name.split(" ");
-  const matched=expanded.filter(group=>group.some(w=>parts.some(p=>p===w||p.replace(/s$/,"")===w.replace(/s$/,"")))).length;
+  let score=0,matched=0;
+  for(const token of tokens){
+   const variants=[token,...(synonyms[token]||[])];
+   let best=0;
+   for(const variant of variants){
+    for(const part of parts){
+     if(part===variant||part.replace(/s$/,"")===variant.replace(/s$/,""))best=Math.max(best,100);
+     else if(part.startsWith(variant)||variant.startsWith(part)&&part.length>=4)best=Math.max(best,72);
+     else if(token.length>=5&&distance(part,variant)===1)best=Math.max(best,48);
+    }
+   }
+   if(best){matched++;score+=best;}
+  }
   if(matched!==tokens.length)return null;
   const phrase=name.includes(normalizedQuery),starts=name.startsWith(normalizedQuery);
-  const source=sourceRank[f.source]||0;
-  const score=(starts?180:0)+(phrase?65:0)+matched*12+source*32-Math.max(0,parts.length-tokens.length)*1.2;
+  score+=(starts?180:0)+(phrase?90:0)+(sourceRank[f.source]||0)*28-Math.max(0,parts.length-tokens.length)*1.4;
   const sourceLabel=f.source==="uk_cofid"?"UK food data":f.source==="usda_foundation"?"Basic ingredient":f.source==="curated_indian"?"Indian food estimate":"Additional food entry";
   return {food:{name:f.name,brand:sourceLabel,calories:Number(f.energyKcal),protein:Number(f.proteinG),carbs:Number(f.carbsG),fats:Number(f.fatG),fibre:Number(f.fibreG)||0},score};
- }).filter(Boolean).sort((a,b)=>b.score-a.score||a.food.name.localeCompare(b.food.name)).slice(0,40).map(x=>x.food);
+ }).filter(Boolean).sort((a,b)=>b.score-a.score||a.food.name.localeCompare(b.food.name)).slice(0,45).map(x=>x.food);
 }
 async function bloomSearch(query){
  const clean=String(query||"").trim().replace(/\\s+/g," ");
