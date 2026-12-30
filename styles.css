@@ -941,3 +941,67 @@ html[data-theme="espresso"] .nutrition-progress i,
 html[data-theme="espresso"] .macro-item .week-track i{background:linear-gradient(90deg,#a1845a,#c5ae84)!important}
 html[data-theme="espresso"] .manual-food-details,
 html[data-theme="espresso"] .meal-group-heading{border-color:#ded1c1!important}
+
+
+/* BLOOM: refined tactile texture across every theme, kept intentionally subtle. */
+body{
+ background-image:radial-gradient(ellipse at 12% 8%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 38%),
+ radial-gradient(ellipse at 88% 78%,color-mix(in srgb,var(--brown) 5%,transparent),transparent 42%),
+ repeating-linear-gradient(132deg,transparent 0 8px,color-mix(in srgb,var(--ink) 1.15%,transparent) 8px 9px)!important;
+ background-attachment:fixed;
+}
+.card{
+ background-image:linear-gradient(145deg,color-mix(in srgb,var(--white) 96%,transparent),color-mix(in srgb,var(--surface-soft,var(--cream)) 38%,var(--white)))!important;
+ box-shadow:0 12px 34px color-mix(in srgb,var(--brown) 8%,transparent),inset 0 1px color-mix(in srgb,var(--white) 75%,transparent);
+}
+.welcome::after,.nutrition-hero::after{
+ content:"";position:absolute;inset:0;pointer-events:none;opacity:.24;
+ background:repeating-linear-gradient(132deg,transparent 0 10px,color-mix(in srgb,currentColor 4%,transparent) 10px 11px);
+}
+.nutrition-hero{position:relative;overflow:hidden}
+.nutrition-hero>*{position:relative;z-index:1}
+
+/* Espresso Club food diary: cream and oat surfaces, never blush/pink. */
+html[data-theme="espresso"] .nutrition-hero{
+ background:linear-gradient(125deg,#f6efe3 0%,#fbf7ef 58%,#eee3d3 100%)!important;
+ color:#382a24!important;border-color:#dfd1bd!important;
+}
+html[data-theme="espresso"] .nutrition-hero .eyebrow,
+html[data-theme="espresso"] .nutrition-hero .nutrition-unit,
+html[data-theme="espresso"] .nutrition-hero .nutrition-goal-display span,
+html[data-theme="espresso"] .nutrition-hero #cal-remaining{color:#8b786a!important}
+html[data-theme="espresso"] .nutrition-big-number,
+html[data-theme="espresso"] .nutrition-goal-display strong{color:#4d342a!important}
+html[data-theme="espresso"] .nutrition-progress{background:#e8ddce!important}
+html[data-theme="espresso"] .nutrition-progress i{background:linear-gradient(90deg,#a1845a,#c5ae84)!important}
+html[data-theme="espresso"] .macro-item .week-track{background:#e8ddce!important}
+html[data-theme="espresso"] .macro-item .week-track i{background:linear-gradient(90deg,#a1845a,#c5ae84)!important}
+html[data-theme="espresso"] .macro-item b,
+html[data-theme="espresso"] .nutrition-macros,
+html[data-theme="espresso"] .nutrition-macros strong{color:#4d342a!important}
+html[data-theme="espresso"] .nutrition-add-card,
+html[data-theme="espresso"] .nutrition-goal-card,
+html[data-theme="espresso"] .nutrition-diary-card,
+html[data-theme="espresso"] .water-card{
+ background:linear-gradient(145deg,#fbf7ef,#f1e8da)!important;
+ border-color:#dfd1bd!important;
+}
+
+/* Clear, friendly progress-photo upload control. */
+.photo-upload-control{
+ display:flex!important;align-items:center;gap:14px;padding:16px 18px;
+ border:1px dashed var(--accent);border-radius:15px;background:var(--surface-soft,var(--cream));
+ cursor:pointer;transition:background .2s ease,border-color .2s ease;
+}
+.photo-upload-control:hover{border-style:solid;background:var(--surface-raised,var(--white))}
+.photo-upload-control .photo-upload-icon{
+ display:grid;place-items:center;width:42px;height:42px;border-radius:12px;
+ background:var(--accent);color:#fff;font-size:25px;line-height:1;flex:0 0 auto;
+}
+.photo-upload-control span:nth-child(2){display:grid;gap:3px}
+.photo-upload-control b{font-size:13px}
+.photo-upload-control small,.photo-file-name{font-size:11px;color:var(--muted)}
+.photo-upload-control input[type="file"]{display:block!important;width:100%;max-width:100%;margin-top:7px;font-size:11px}
+.photo-file-name{margin:-5px 0 4px!important}
+.photo-tracker .photo-form{gap:12px}
+@media(max-width:560px){.photo-upload-control{align-items:flex-start;flex-wrap:wrap}.photo-upload-control input[type="file"]{font-size:10px}}
