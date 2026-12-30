@@ -148,7 +148,7 @@ templates.nutrition = '<div class="nutrition-page">'+
 ''+
 '<details class="manual-food-details"><summary>Cannot find your food? Enter it manually</summary><form id="manual-meal-form" class="manual-food-grid"><label>Food name<input name="name" required placeholder="e.g. Homemade chicken wrap"></label><label>Calories for amount eaten<input name="calories" type="number" min="0" required></label><label>Protein (g)<input name="protein" type="number" min="0" step=".1"></label><label>Carbs (g)<input name="carbs" type="number" min="0" step=".1"></label><label>Fat (g)<input name="fats" type="number" min="0" step=".1"></label><label>Meal<select name="type"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></label><button class="primary">Add food</button></form></details></article>'+
 '<article class="card nutrition-goal-card"><p class="eyebrow">YOUR DAILY TARGET</p><h2>How much do you want to eat a day?</h2><p>Set your calorie target here. Change it whenever you need.</p><form id="nutrition-goals-form" class="goal-form"><label>Daily calories (kcal)<input name="calories" type="number" min="1" placeholder="e.g. 2000" required></label><details><summary>Optional macro targets</summary><div class="goal-macros"><label>Protein (g)<input name="protein" type="number" min="0" step=".1"></label><label>Carbs (g)<input name="carbs" type="number" min="0" step=".1"></label><label>Fat (g)<input name="fats" type="number" min="0" step=".1"></label></div></details><button class="secondary">Save daily target</button></form></article></section>'+
-'<section class="card nutrition-diary-card"><div class="card-heading"><div><p class="eyebrow">YOUR DAY AT A GLANCE</p><h2>Food diary</h2></div><span class="pill" id="diary-item-count">0 foods</span></div><div id="meal-list" class="meal-groups"></div></section>'+
+'<section class="card nutrition-diary-card"><div class="card-heading"><div><p class="eyebrow">YOUR DAY AT A GLANCE</p><h2>Food diary</h2><p>Choose a meal below and log what you ate.</p></div><span class="pill" id="diary-item-count">0 foods</span></div><div id="meal-list" class="meal-groups"></div></section>'+
 '<section class="card saved-foods-card"><div class="card-heading"><div><p class="eyebrow">YOUR GO-TO FOODS</p><h2>Saved favourites</h2><p>Keep the foods you eat often close by, then add them in seconds.</p></div><span class="pill" id="food-favourite-count">0 saved</span></div><div id="food-favourites-list" class="food-favourites-list"><p class="empty-meal">Save a food from the portion calculator and it will appear here.</p></div></section>'+
 '<section class="card water-card"><div><p class="eyebrow">HYDRATION</p><h2>Water today</h2><strong id="water-total">0.00 L</strong><div class="nutrition-progress"><i id="water-progress" style="width:0%"></i></div></div><form id="water-add-form" class="water-add-form"><label>Add water (ml)<input name="water_ml" type="number" min="1" placeholder="250" required></label><button class="secondary">Add water</button></form></section></div>';
 
@@ -225,58 +225,61 @@ function bloomLocalFoodSearch(query,foods){
  }).filter(Boolean).sort((a,b)=>b.score-a.score||a.food.name.localeCompare(b.food.name)).slice(0,45).map(x=>x.food);
 }
 async function bloomSearch(query){
- const clean=String(query||"").trim().replace(/\s+/g," ");
- if(!clean)return;
+ const clean=String(query||"").trim().replace(/\s+/g," ");if(!clean)return;
  const status=$("food-search-status"),results=$("food-search-results"),button=$("food-search-form").querySelector("button");
- status.textContent="Searching the food database and supermarket catalogue…";
- results.innerHTML='<div class="food-search-loading"><span class="loading-dot"></span><span>Searching food databases…</span></div>';
+ status.textContent="Searching UK food data and branded products…";results.innerHTML='<div class="food-search-loading"><span class="loading-dot"></span><span>Finding the closest matches…</span></div>';
  if(button){button.disabled=true;button.textContent="Searching…";}
- const queryWords=clean.split(/\s+/).filter(Boolean),requestedAldi=queryWords.some(w=>/^aldi$/i.test(w));
- const searchText=queryWords.filter(w=>!/^aldi$/i.test(w)).join(" ")||clean;
- let localResults=[],productResults=[];
- try{localResults=bloomLocalFoodSearch(searchText,await bloomLoadFoodDatabase());}catch(e){console.warn("BLOOM local food database:",e);}
+ const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+ const allWords=norm(clean).split(" ").filter(Boolean),requestedAldi=allWords.includes("aldi");
+ const terms=allWords.filter(x=>!["aldi","product","food"].includes(x));
+ const searchText=terms.join(" ")||clean;
+ const synonyms={mince:["minced","ground"],minced:["mince","ground"],ground:["mince","minced"],yoghurt:["yogurt"],yogurt:["yoghurt"],courgette:["zucchini"],zucchini:["courgette"],aubergine:["eggplant"],eggplant:["aubergine"],prawns:["prawn","shrimp"],prawn:["prawns","shrimp"],cilantro:["coriander"],coriander:["cilantro"],porridge:["oatmeal","oats"],oatmeal:["porridge","oats"],chips:["fries"],fries:["chips"],crisps:["chips"],sweetcorn:["corn"],capsicum:["pepper"],chickpeas:["chana","garbanzo"],chana:["chickpeas"],lentils:["dal","dhal"],dal:["lentils","dhal"],dhal:["lentils","dal"],chapati:["roti"],roti:["chapati"],idli:["idly"],idly:["idli"],dosa:["dosai"],dosai:["dosa"],paneer:["indian cheese"],sambar:["sambhar"],sambhar:["sambar"],quark:["soft cheese"],scallions:["spring onion"],"spring onion":["scallions"],"sweet potato":["yam"]};
+ const expanded=terms.flatMap(t=>[t,...(synonyms[t]||[])]);
+ const scoreText=(text)=>{
+  const hay=norm(text),parts=hay.split(" ");let score=0,matched=0;
+  for(const t of terms){const variants=[t,...(synonyms[t]||[])];let best=0;
+   for(const v of variants){if(hay.includes(v))best=Math.max(best,hay===v?120:parts.some(p=>p===v)?100:75);else if(v.length>=5&&parts.some(p=>p.length>=5&&(p.startsWith(v)||v.startsWith(p))))best=Math.max(best,42);}
+   if(best){matched++;score+=best;}
+  }
+  return {score,matched};
+ };
+ let local=[],products=[];
  try{
-  const fields="product_name,generic_name,brands,nutriments,code,lang,languages_tags,countries_tags,quantity,serving_size,complete,completeness,unique_scans_n,scans_n,last_modified_t";
-  const queries=requestedAldi?[searchText,clean]:[searchText];
-  const allProducts=[],seenCodes=new Set();
-  for(const term of queries){
-   for(let page=1;page<=4;page++){
-    const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(term)+"&search_simple=1&action=process&json=1&page_size=100&page="+page+"&lc=en&fields="+fields;
-    const response=await fetch(url,{headers:{"Accept":"application/json"}});
-    if(!response.ok)throw new Error("Open Food Facts is temporarily unavailable");
-    const data=await response.json();
-    for(const product of data.products||[]){const code=String(product.code||product.product_name||"");if(!seenCodes.has(code)){seenCodes.add(code);allProducts.push(product);}}
-    if(!(data.products||[]).length||allProducts.length>=Math.min(Number(data.count||0),400))break;
-   }
-  }
-  const hasValue=v=>v!==undefined&&v!==null&&v!==""&&Number.isFinite(Number(v));
-  const words=searchText.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
-  productResults=allProducts.map(p=>{
-   const n=p.nutriments||{},name=String(p.product_name||"").toLowerCase(),generic=String(p.generic_name||"").toLowerCase(),brand=String(p.brands||"").toLowerCase();
-   const parts=(name+" "+generic).replace(/[^a-z0-9]+/g," ").split(/\s+/);
-   const matched=words.filter(w=>parts.some(part=>part===w||part.startsWith(w)||w.startsWith(part)&&part.length>3)).length;
-   const kcal=n["energy-kcal_100g"]??(hasValue(n["energy-kj_100g"])?Number(n["energy-kj_100g"])/4.184:undefined);
-   const complete=hasValue(kcal)&&["proteins_100g","carbohydrates_100g","fat_100g"].every(k=>hasValue(n[k]));
-   if(!p.product_name||!complete||matched!==words.length)return null;
-   const isAldi=/\baldi\b/i.test(brand)||(Array.isArray(p.brands_tags)&&p.brands_tags.some(x=>String(x).includes("aldi")));
-   const v=bloomProductNutrients(p);
-   return {food:{name:p.product_name,brand:p.brands||"Branded product",...v},score:(name.includes(searchText.toLowerCase())?80:0)+(name.startsWith(searchText.toLowerCase())?25:0)+matched*10+(isAldi?120:0),isAldi};
-  }).filter(Boolean).sort((a,b)=>b.score-a.score);
-  if(requestedAldi){
-   const aldi=productResults.filter(x=>x.isAldi);
-   if(aldi.length)productResults=aldi;
-  }
- }catch(e){console.warn("BLOOM supermarket search:",e);}
- const combined=[...productResults.map(x=>x.food),...localResults],seen=new Set();
- const unique=combined.filter(x=>{const k=(x.name+" "+x.brand).toLowerCase();if(seen.has(k))return false;seen.add(k);return true;}).slice(0,60);
- window.bloomSearchResults=unique;
- const aldiFound=requestedAldi&&productResults.some(x=>x.isAldi);
- if(!unique.length){
-  status.textContent="No verified matches found for “"+clean+"”. Try a shorter name or barcode.";
-  results.innerHTML='<div class="food-empty"><b>No matches found</b><span>Try another product name, scan its barcode, or enter the nutrition from the packet manually.</span></div>';
+  const foods=await bloomLoadFoodDatabase();
+  local=foods.map(f=>{const r=scoreText([f.name,f.category].join(" "));if(!r.matched)return null;const exact=norm(f.name)===norm(searchText);const phrase=norm(f.name).includes(norm(searchText));return {food:{name:f.name,brand:f.source==="uk_cofid"?"UK CoFID":"Food database",calories:Number(f.energyKcal)||0,protein:Number(f.proteinG)||0,carbs:Number(f.carbsG)||0,fats:Number(f.fatG)||0,fibre:Number(f.fibreG)||0},score:r.score+(exact?220:0)+(phrase?100:0)+(f.source==="uk_cofid"?65:0)+(r.matched===terms.length?35:0),kind:"generic"};}).filter(Boolean);
+ }catch(err){console.warn("BLOOM local food data:",err);}
+ try{
+  const fields="product_name,generic_name,brands,nutriments,code,lang,countries_tags,quantity,serving_size,completeness,unique_scans_n,last_modified_t";
+  const url="https://world.openfoodfacts.org/api/v2/search?search_terms="+encodeURIComponent(clean)+"&page_size=100&fields="+fields;
+  const response=await fetch(url,{headers:{"Accept":"application/json"}});
+  if(!response.ok)throw new Error("Branded product search is temporarily unavailable");
+  const data=await response.json(),seen=new Set();
+  products=(data.products||[]).map(p=>{
+   const n=p.nutriments||{},name=String(p.product_name||"").trim(),brand=String(p.brands||"").trim();
+   const kcal=n["energy-kcal_100g"]??(Number.isFinite(Number(n["energy-kj_100g"]))?Number(n["energy-kj_100g"])/4.184:null);
+   const vals=[kcal,n.proteins_100g,n.carbohydrates_100g,n.fat_100g];
+   if(!name||vals.some(v=>v===null||v===undefined||v===""||!Number.isFinite(Number(v))))return null;
+   const text=[name,p.generic_name,brand,p.quantity].join(" "),r=scoreText(text);
+   if(!r.matched)return null;
+   const aldi=/\baldi\b/i.test(brand)||(Array.isArray(p.brands_tags)&&p.brands_tags.some(x=>String(x).includes("aldi")));
+   const country=Array.isArray(p.countries_tags)?p.countries_tags.join(" "):"";
+   const key=String(p.code||norm(name+brand));if(seen.has(key))return null;seen.add(key);
+   const completeness=Number(p.completeness)||0,scans=Number(p.unique_scans_n)||0;
+   const exact=norm(name)===norm(searchText),phrase=norm(name).includes(norm(searchText));
+   return {food:{name,brand:brand||"Branded product",...bloomProductNutrients(p)},score:r.score+(exact?220:0)+(phrase?110:0)+(r.matched===terms.length?45:0)+(aldi&&requestedAldi?250:0)+Math.min(completeness,1)*20+Math.min(scans,100)*.08+(/united-kingdom|en:united-kingdom/i.test(country)?15:0),kind:"branded",aldi};
+  }).filter(Boolean);
+ }catch(err){console.warn("BLOOM branded food search:",err);}
+ const best=(items)=>items.sort((a,b)=>b.score-a.score).filter(x=>!requestedAldi||x.kind!=="branded"||x.aldi).slice(0,35);
+ let combined=[...best(products),...best(local)],seen=new Set();
+ combined=combined.filter(x=>{const k=norm(x.food.name+" "+x.food.brand);if(seen.has(k))return false;seen.add(k);return true;}).slice(0,50);
+ window.bloomSearchResults=combined.map(x=>x.food);
+ if(!combined.length){
+  status.textContent=requestedAldi?"No verified Aldi product with complete nutrition data matched. Try the product name without Aldi or scan its barcode.":"No close match with reliable nutrition values was found. Try fewer words or a barcode.";
+  results.innerHTML='<div class="food-empty"><b>No reliable match found</b><span>Try a shorter search, scan the barcode, or use the manual entry option. We won't invent nutrition values.</span></div>';
  }else{
-  status.textContent=(requestedAldi?(aldiFound?"Aldi-branded products are prioritised. ":"No verified Aldi-branded match was found, so showing other close matches. "):"")+(unique.length+" matches · branded products and generic food entries. Values are per 100g; check packaging for branded foods.");
-  results.innerHTML=unique.map((food,i)=>'<button type="button" class="food-result" data-food-index="'+i+'"><span class="food-result-main"><b>'+esc(food.name)+'</b><small>'+esc(food.brand)+'</small><em>Protein '+bloomFmt(food.protein)+'g · Carbs '+bloomFmt(food.carbs)+'g · Fat '+bloomFmt(food.fats)+'g</em></span><strong>'+Math.round(food.calories)+'<small>kcal / 100g</small><span class="food-result-arrow">›</span></strong></button>').join("");
+  const branded=combined.filter(x=>x.kind==="branded").length;
+  status.textContent=combined.length+" relevant results · "+branded+" branded products and "+(combined.length-branded)+" generic foods. Nutrition is shown per 100g; check the pack for exact branded values.";
+  results.innerHTML=combined.map((x,i)=>{const f=x.food;return '<button type="button" class="food-result" data-food-index="'+i+'"><span class="food-result-main"><b>'+esc(f.name)+'</b><small>'+esc(f.brand)+'</small><em>Protein '+bloomFmt(f.protein)+'g · Carbs '+bloomFmt(f.carbs)+'g · Fat '+bloomFmt(f.fats)+'g</em></span><strong>'+Math.round(f.calories)+'<small>kcal / 100g</small><span class="food-result-arrow">›</span></strong></button>';}).join("");
  }
  if(button){button.disabled=false;button.textContent="Search foods";}
 }
@@ -734,3 +737,17 @@ show=function(page){
  }
  if(page==="reports"){$("weekly-review")?.addEventListener("click",e=>{if(e.target.closest("#weekly-reset-button")){$("weekly-reset-message").textContent="This week: review your training consistency, choose your next workout focus, and plan a few easy meals. Your summary is based on the strength logs and saved meals in BLOOM.";}});}
 };
+
+/* Four clear meal slots with direct logging actions. */
+async function loadMeals(){
+ const {data,error}=await db.from("meals").select("*").eq("meal_date",today()).order("created_at");
+ if(error)return toast(error.message);
+ const meals=data||[],types=["Breakfast","Lunch","Dinner","Snack"];
+ const total=meals.reduce((n,m)=>n+Number(m.calories||0),0);
+ $("cal-total").textContent=total.toLocaleString("en-GB");
+ const count=$("diary-item-count");if(count)count.textContent=meals.length+" "+(meals.length===1?"food":"foods");
+ $("meal-list").innerHTML=types.map(type=>{
+  const entries=meals.filter(m=>String(m.meal_type||"").toLowerCase()===type.toLowerCase());
+  return '<section class="diary-meal-slot"><div class="diary-meal-heading"><div><span class="diary-meal-mark">'+({Breakfast:"01",Lunch:"02",Dinner:"03",Snack:"04"}[type])+'</span><div><h3>'+type+'</h3><small>'+entries.length+' '+(entries.length===1?"item":"items")+'</small></div></div><button type="button" class="primary diary-log-button" data-log-meal="'+type+'">＋ Log</button></div>'+(entries.length?'<div class="diary-meal-entries">'+entries.map(m=>'<div class="diary-food-entry"><div><b>'+esc(m.name)+'</b><small>'+Math.round(Number(m.calories)||0)+' kcal · P '+bloomFmt(m.protein)+'g · C '+bloomFmt(m.carbs)+'g · F '+bloomFmt(m.fats)+'g</small></div><div class="diary-food-actions"><button type="button" class="text-button" data-edit-food="'+m.id+'">Edit</button><button type="button" class="text-button" data-delete-food="'+m.id+'">Remove</button></div></div>').join("")+'</div>':'<p class="diary-meal-empty">Nothing logged yet.</p>')+'</section>';
+ }).join("");
+}
