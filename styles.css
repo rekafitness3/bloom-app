@@ -1367,3 +1367,20 @@ html[data-theme="performance"] .secondary{background:linear-gradient(145deg,#3b4
 .strength-exercise{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--border)}
 .strength-exercise>div{min-width:0}.strength-exercise small{display:block;color:var(--muted);margin-top:3px}
 @media(max-width:600px){.strength-tools{grid-template-columns:1fr}.meal-plan-simple-form{gap:12px}.meal-plan-more{padding:12px}}
+
+/* BLOOM food diary: four clear meal slots and a focused log flow. */
+.nutrition-diary-card{order:2}
+.diary-meal-slot{padding:18px 0;border-top:1px solid var(--border)}
+.diary-meal-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.diary-meal-heading>div{display:flex;align-items:center;gap:13px}
+.diary-meal-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--surface-soft,rgba(127,127,127,.08));color:var(--muted);font-size:.75rem;font-weight:700;letter-spacing:.04em}
+.diary-meal-heading h3{margin:0;font-size:1.03rem}
+.diary-meal-heading small,.diary-meal-empty{display:block;color:var(--muted);font-size:.82rem;margin-top:3px}
+.diary-log-button{min-width:92px;padding:9px 16px}
+.diary-meal-empty{margin:12px 0 0 51px}
+.diary-meal-entries{margin:12px 0 0 51px}
+.diary-food-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--border)}
+.diary-food-entry b{display:block;font-size:.9rem}
+.diary-food-entry small{display:block;color:var(--muted);margin-top:3px;font-size:.78rem}
+.diary-food-actions{display:flex;gap:10px;align-items:center;flex-shrink:0}
+@media(max-width:600px){.diary-meal-slot{padding:15px 0}.diary-meal-entries{margin-left:0}.diary-meal-empty{margin-left:0}.diary-food-entry{align-items:flex-start}.diary-food-actions{gap:7px}}
