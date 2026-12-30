@@ -490,9 +490,9 @@ async function bloomLookupBarcode(code){
 }
 function bloomHandleScannedCode(raw){
  const value=String(raw||"").trim();
- const direct=value.match(/^\\d{8,14}$/);
- const fromUrl=value.match(/(?:product\\/|[?&](?:barcode|code|id)=)(\\d{8,14})/i);
- const anyDigits=value.match(/\\b(\\d{8,14})\\b/);
+ const direct=value.match(/^\d{8,14}$/);
+ const fromUrl=value.match(/(?:product\/|[?&](?:barcode|code|id)=)(\d{8,14})/i);
+ const anyDigits=value.match(/\b(\d{8,14})\b/);
  const code=direct?.[0]||fromUrl?.[1]||anyDigits?.[1];
  if(code){$("barcode-input").value=code;bloomLookupBarcode(code);return;}
  $("barcode-status").textContent="The camera read a code, but it wasn't a standard food barcode. Try searching for the product by name.";
