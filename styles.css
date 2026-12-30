@@ -1384,3 +1384,6 @@ html[data-theme="performance"] .secondary{background:linear-gradient(145deg,#3b4
 .diary-food-entry small{display:block;color:var(--muted);margin-top:3px;font-size:.78rem}
 .diary-food-actions{display:flex;gap:10px;align-items:center;flex-shrink:0}
 @media(max-width:600px){.diary-meal-slot{padding:15px 0}.diary-meal-entries{margin-left:0}.diary-meal-empty{margin-left:0}.diary-food-entry{align-items:flex-start}.diary-food-actions{gap:7px}}
+
+/* Clear, visible feedback on the sign-in screen. */
+.auth-feedback{margin:18px 0 0;padding:12px 14px;border-radius:12px;background:#f4efeb;color:#66534d;font-weight:600;min-height:22px;overflow-wrap:anywhere}.auth-feedback.is-error{background:#fff0ef;border:1px solid #e8b9b4;color:#a12f2a}
