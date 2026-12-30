@@ -472,6 +472,39 @@ async function bloomLoadWorkoutPlans(){
 }
 bind = async function(page){
  bloomOriginalBind(page);
+ // Reattach delete actions here: the later bind() wrapper replaced the
+ // original page handlers, so habit/workout delete buttons were rendered
+ // without a click listener.
+ if(page==="habits"){
+  const removeHabit=async e=>{
+   const b=e.target.closest("[data-delete-habit]");if(!b)return;
+   e.preventDefault();if(b.disabled)return;
+   if(!confirm("Delete this habit and its completion history?"))return;
+   const id=b.dataset.deleteHabit;b.disabled=true;
+   try{
+    const logs=await db.from("habit_logs").delete().eq("habit_id",id).eq("user_id",user.id);
+    if(logs.error)throw logs.error;
+    const result=await db.from("habits").delete().eq("id",id).eq("user_id",user.id);
+    if(result.error)throw result.error;
+    toast("Habit deleted");await loadHabits();
+   }catch(error){b.disabled=false;toast("Couldn't delete habit: "+(error.message||"Please try again."));}
+  };
+  $("habit-list")?.addEventListener("click",removeHabit);
+  $("today-habits")?.addEventListener("click",removeHabit);
+ }
+ if(page==="workouts"){
+  $("workout-list")?.addEventListener("click",async e=>{
+   const b=e.target.closest("[data-delete-workout]");if(!b)return;
+   e.preventDefault();if(b.disabled)return;
+   if(!confirm("Delete this workout entry?"))return;
+   b.disabled=true;
+   try{
+    const result=await db.from("workouts").delete().eq("id",b.dataset.deleteWorkout).eq("user_id",user.id);
+    if(result.error)throw result.error;
+    toast("Workout entry deleted");await loadWorkouts();
+   }catch(error){b.disabled=false;toast("Couldn't delete workout: "+(error.message||"Please try again."));}
+  });
+ }
  if(page==="calendar"){
   $("calendar-prev").addEventListener("click",()=>{bloomCalendarMonth=new Date(bloomCalendarMonth.getFullYear(),bloomCalendarMonth.getMonth()-1,1);bloomLoadCalendar()});
   $("calendar-next").addEventListener("click",()=>{bloomCalendarMonth=new Date(bloomCalendarMonth.getFullYear(),bloomCalendarMonth.getMonth()+1,1);bloomLoadCalendar()});
