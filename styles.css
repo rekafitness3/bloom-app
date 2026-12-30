@@ -1249,3 +1249,28 @@ html[data-theme="performance"] .strength-tools select,
 html[data-theme="performance"] .strength-log-form input,
 html[data-theme="performance"] .saved-meal-form input{background:#10161b!important;color:#edf1f4!important;border-color:#39444d!important}
 @media(max-width:600px){.weekly-review-grid{grid-template-columns:1fr}.strength-log-form label,.saved-meal-form label{min-width:calc(50% - 8px)}.strength-exercise{align-items:flex-start}.rest-timer{align-items:flex-start}}
+
+
+/* Food diary: keep the selected portion and add action close at hand. */
+.nutrition-add-card{scroll-margin-top:18px}
+.portion-panel{
+ position:sticky;top:12px;z-index:5;
+ margin:14px 0;padding:18px;
+ border:1px solid var(--line);border-radius:18px;
+ background:var(--card,var(--white));
+ box-shadow:0 14px 34px #00000012;
+}
+.portion-panel:not(.hidden){animation:foodPanelIn .22s ease-out}
+@keyframes foodPanelIn{from{opacity:.7;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.portion-actions{position:sticky;bottom:8px;z-index:2;padding:8px 0 2px;background:linear-gradient(180deg,transparent,var(--card,var(--white)) 18%)}
+.portion-actions .primary{min-height:48px;font-weight:750}
+.food-search-feedback{margin-top:18px}
+.food-result{min-height:78px}
+.food-result:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+html[data-theme="performance"] .portion-panel{background:linear-gradient(145deg,#222b33,#171e24)!important;border-color:#46525d!important;box-shadow:0 16px 36px #000b!important}
+html[data-theme="performance"] .portion-actions{background:linear-gradient(180deg,transparent,#171e24 18%)}
+@media(max-width:640px){
+ .portion-panel{top:6px;padding:14px}
+ .portion-actions{display:grid;grid-template-columns:1fr}
+ .portion-actions button{width:100%}
+}
