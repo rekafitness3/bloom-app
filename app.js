@@ -403,7 +403,7 @@ async function bloomSearch(query){
  const scoreText=(text)=>{
   const hay=norm(text),parts=hay.split(" ");let score=0,matched=0;
   for(const t of terms){const variants=[t,...(synonyms[t]||[])];let best=0;
-   for(const v of variants){if(hay.includes(v))best=Math.max(best,hay===v?120:parts.some(p=>p===v)?100:75);else if(v.length>=5&&parts.some(p=>p.length>=5&&(p.startsWith(v)||v.startsWith(p))))best=Math.max(best,42);}
+   for(const v of variants){if(parts.includes(v))best=Math.max(best,120);else if(v.length>=4&&parts.some(p=>p.length>=4&&(p.startsWith(v)||v.startsWith(p))))best=Math.max(best,65);else if(v.length>=5&&parts.some(p=>p.length>=5&&p.includes(v)))best=Math.max(best,35);}
    if(best){matched++;score+=best;}
   }
   return {score,matched};
@@ -411,7 +411,7 @@ async function bloomSearch(query){
  let local=[],products=[];
  try{
   const foods=await bloomLoadFoodDatabase();
-  local=foods.map(f=>{const r=scoreText([f.name,f.category].join(" "));if(!r.matched)return null;const exact=norm(f.name)===norm(searchText);const phrase=norm(f.name).includes(norm(searchText));return {food:{name:f.name,brand:f.source==="uk_cofid"?"UK CoFID":"Food database",calories:Number(f.energyKcal)||0,protein:Number(f.proteinG)||0,carbs:Number(f.carbsG)||0,fats:Number(f.fatG)||0,fibre:Number(f.fibreG)||0},score:r.score+(exact?220:0)+(phrase?100:0)+(f.source==="uk_cofid"?65:0)+(r.matched===terms.length?35:0),kind:"generic"};}).filter(Boolean);
+  local=foods.map(f=>{const r=scoreText([f.name,f.category].join(" "));if(r.matched!==terms.length)return null;const exact=norm(f.name)===norm(searchText);const phrase=norm(f.name).includes(norm(searchText));return {food:{name:f.name,brand:f.source==="uk_cofid"?"UK CoFID":"Food database",calories:Number(f.energyKcal)||0,protein:Number(f.proteinG)||0,carbs:Number(f.carbsG)||0,fats:Number(f.fatG)||0,fibre:Number(f.fibreG)||0},score:r.score+(exact?220:0)+(phrase?100:0)+(f.source==="uk_cofid"?65:0)+(r.matched===terms.length?35:0),kind:"generic"};}).filter(Boolean);
  }catch(err){console.warn("BLOOM local food data:",err);}
  try{
   const fields="product_name,generic_name,brands,nutriments,code,lang,countries_tags,quantity,serving_size,completeness,unique_scans_n,last_modified_t";
@@ -425,17 +425,18 @@ async function bloomSearch(query){
    const vals=[kcal,n.proteins_100g,n.carbohydrates_100g,n.fat_100g];
    if(!name||vals.some(v=>v===null||v===undefined||v===""||!Number.isFinite(Number(v))))return null;
    const text=[name,p.generic_name,brand,p.quantity].join(" "),r=scoreText(text);
-   if(!r.matched)return null;
+   if(r.matched!==terms.length)return null;
    const aldi=/\baldi\b/i.test(brand)||(Array.isArray(p.brands_tags)&&p.brands_tags.some(x=>String(x).includes("aldi")));
    const country=Array.isArray(p.countries_tags)?p.countries_tags.join(" "):"";
    const key=String(p.code||norm(name+brand));if(seen.has(key))return null;seen.add(key);
    const completeness=Number(p.completeness)||0,scans=Number(p.unique_scans_n)||0;
    const exact=norm(name)===norm(searchText),phrase=norm(name).includes(norm(searchText));
-   return {food:{name,brand:brand||"Branded product",...bloomProductNutrients(p)},score:r.score+(exact?220:0)+(phrase?110:0)+(r.matched===terms.length?45:0)+(aldi&&requestedAldi?250:0)+Math.min(completeness,1)*20+Math.min(scans,100)*.08+(/united-kingdom|en:united-kingdom/i.test(country)?15:0),kind:"branded",aldi};
+   return {food:{name,brand:brand||"Branded product",...bloomProductNutrients(p)},score:r.score+(exact?220:0)+(phrase?110:0)+(r.matched===terms.length?45:0)+(aldi&&requestedAldi?250:0)+Math.min(completeness,1)*20+Math.min(scans,100)*.08+(/united-kingdom|en:united-kingdom/i.test(country)?35:-20),kind:"branded",aldi};
   }).filter(Boolean);
  }catch(err){console.warn("BLOOM branded food search:",err);}
  const best=(items)=>items.sort((a,b)=>b.score-a.score).filter(x=>!requestedAldi||x.kind!=="branded"||x.aldi).slice(0,35);
  let combined=[...best(products),...best(local)],seen=new Set();
+ combined.sort((a,b)=>b.score-a.score);
  combined=combined.filter(x=>{const k=norm(x.food.name+" "+x.food.brand);if(seen.has(k))return false;seen.add(k);return true;}).slice(0,50);
  window.bloomSearchResults=combined.map(x=>x.food);
  if(!combined.length){
