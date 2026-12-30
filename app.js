@@ -320,7 +320,7 @@ function bloomUpdateGoalMacros(changedKey=null){
 }
 function bloomValidateFoodMacros(calories,protein,carbs,fats){
  const kcal=Math.max(0,Number(calories)||0),macroKcal=bloomMacroCalories({protein,carbs,fats});
- const tolerance=Math.max(30,kcal*.18);
+ const tolerance=Math.max(15,kcal*.10);
  return {valid:Math.abs(kcal-macroKcal)<=tolerance,macroKcal,difference:Math.abs(kcal-macroKcal),tolerance};
 }
 async function loadMeals(){
