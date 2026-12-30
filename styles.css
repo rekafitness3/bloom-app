@@ -1349,3 +1349,21 @@ html[data-theme="performance"] .secondary{background:linear-gradient(145deg,#3b4
  .welcome{min-height:190px;padding:25px!important}
  .welcome-index{right:18px;bottom:15px;font-size:8px}
 }
+
+/* Simple, calm meal-planning layout */
+.meal-plan-helper{margin:-.25rem 0 1rem;color:var(--muted)}
+.meal-plan-simple-form{gap:14px}
+.meal-plan-simple-form>button{width:100%;margin-top:4px}
+.meal-plan-more{border:1px solid var(--border);border-radius:14px;padding:13px 15px;background:var(--surface-soft,rgba(127,127,127,.06))}
+.meal-plan-more summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:650;list-style:none}
+.meal-plan-more summary::-webkit-details-marker{display:none}
+.meal-plan-more summary:after{content:'＋';font-size:1.1rem;color:var(--muted)}
+.meal-plan-more[open] summary:after{content:'−'}
+.meal-plan-more summary span{font-size:.75rem;font-weight:500;color:var(--muted);margin-left:auto}
+.meal-plan-extra-fields{display:grid;gap:12px;padding-top:15px}
+.meal-plan-extra-fields label{display:grid;gap:6px}
+.meal-plan-extra-fields textarea{width:100%;resize:vertical}
+.strength-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(135px,190px);gap:10px;margin:16px 0}
+.strength-exercise{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--border)}
+.strength-exercise>div{min-width:0}.strength-exercise small{display:block;color:var(--muted);margin-top:3px}
+@media(max-width:600px){.strength-tools{grid-template-columns:1fr}.meal-plan-simple-form{gap:12px}.meal-plan-more{padding:12px}}
