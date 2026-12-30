@@ -144,8 +144,8 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape")bloomSetMobi
 templates.nutrition = '<div class="nutrition-page">'+
 '<section class="card nutrition-hero"><div class="nutrition-hero-top"><div><p class="eyebrow">YOUR DAILY FOOD DIARY</p><h2>Eat well. Track simply.</h2><p>Choose foods, set your portions and watch your daily totals update.</p></div><div class="nutrition-date" id="nutrition-date"></div></div>'+
 '<div class="nutrition-calorie-row"><div><span class="eyebrow">CALORIES EATEN</span><div class="nutrition-big-number" id="cal-total">0</div><span class="nutrition-unit">kcal today</span></div><div class="nutrition-goal-display"><span class="eyebrow">DAILY TARGET</span><strong id="cal-goal-display">Not set</strong><span id="cal-remaining">Set your daily target below</span></div></div><div class="nutrition-progress"><i id="cal-progress" style="width:0%"></i></div><div id="macro-summary" class="nutrition-macros"></div></section>'+
-'<section class="nutrition-columns"><article class="card nutrition-add-card"><p class="eyebrow">ADD WHAT YOU HAVE EATEN</p><h2>Find a food</h2><p>Search foods, then enter the amount you actually ate.</p><form id="food-search-form" class="nutrition-search"><input name="query" placeholder="Search e.g. oats, yoghurt, chicken" required><button class="primary">Search foods</button></form><div class="barcode-tools"><div class="scanner-heading"><div><b>Scan a product</b><small>Use your camera for a barcode, or type the numbers below.</small></div><span class="scanner-ready" id="scanner-indicator">Ready</span></div><button type="button" class="secondary scanner-start" id="barcode-start"><span aria-hidden="true">▦</span> Open barcode scanner</button><div id="barcode-camera" class="scanner-camera hidden"><div class="scanner-video-wrap"><video id="barcode-video" playsinline muted></video><div class="scanner-frame" aria-hidden="true"></div></div><p class="scanner-live" id="scanner-live">Camera opening…</p><button type="button" class="text-button" id="barcode-stop">Close scanner</button></div><div class="barcode-manual"><input id="barcode-input" inputmode="numeric" autocomplete="off" placeholder="Enter barcode number"><button type="button" class="secondary" id="barcode-lookup">Find product</button></div><p id="barcode-status" class="nutrition-hint" aria-live="polite">The scanner will show a live camera preview when ready. QR codes only work when they contain a product barcode or product code.</p></div><div class="food-search-feedback"><div><b>Search food database</b><small>Search by food or product name.</small></div><p id="food-search-status" class="nutrition-hint" aria-live="polite">Food information is provided by Open Food Facts. Check packaging for the most accurate values.</p></div><div id="food-search-results" class="food-results" aria-live="polite"></div>'+
-'<div id="portion-panel" class="portion-panel hidden"><div class="selected-food"><div><span class="eyebrow">SELECTED FOOD</span><h3 id="selected-food-name"></h3><small>Nutrition calculated from values per 100g</small></div><button type="button" class="text-button" id="change-food">Change</button></div><label class="portion-label">How much did you eat?<div class="portion-input-row"><input id="portion-grams" type="number" min="1" value="100"><span>grams</span></div></label><label class="meal-type-label">Add to<select id="portion-meal-type"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></label><div id="portion-nutrition" class="portion-nutrition"></div><div class="portion-actions"><button type="button" class="primary" id="add-selected-food">Add portion to diary</button><button type="button" class="secondary" id="save-selected-food">♡ Save food</button></div></div>'+
+'<section class="nutrition-columns"><article class="card nutrition-add-card"><p class="eyebrow">ADD WHAT YOU HAVE EATEN</p><h2>Find a food</h2><p>Search foods, then enter the amount you actually ate.</p><form id="food-search-form" class="nutrition-search"><input name="query" placeholder="Search e.g. oats, yoghurt, chicken" required><button class="primary">Search foods</button></form><div class="barcode-tools"><div class="scanner-heading"><div><b>Scan a product</b><small>Use your camera for a barcode, or type the numbers below.</small></div><span class="scanner-ready" id="scanner-indicator">Ready</span></div><button type="button" class="secondary scanner-start" id="barcode-start"><span aria-hidden="true">▦</span> Open barcode scanner</button><div id="barcode-camera" class="scanner-camera hidden"><div class="scanner-video-wrap"><video id="barcode-video" playsinline muted></video><div class="scanner-frame" aria-hidden="true"></div></div><p class="scanner-live" id="scanner-live">Camera opening…</p><button type="button" class="text-button" id="barcode-stop">Close scanner</button></div><div class="barcode-manual"><input id="barcode-input" inputmode="numeric" autocomplete="off" placeholder="Enter barcode number"><button type="button" class="secondary" id="barcode-lookup">Find product</button></div><p id="barcode-status" class="nutrition-hint" aria-live="polite">The scanner will show a live camera preview when ready. QR codes only work when they contain a product barcode or product code.</p></div><div class="food-search-feedback"><div><b>Search food database</b><small>Search by food or product name.</small></div><p id="food-search-status" class="nutrition-hint" aria-live="polite">Food information is provided by Open Food Facts. Check packaging for the most accurate values.</p></div><div id="portion-panel" class="portion-panel hidden"><div class="selected-food"><div><span class="eyebrow">SELECTED FOOD</span><h3 id="selected-food-name"></h3><small>Nutrition calculated from values per 100g</small></div><button type="button" class="text-button" id="change-food">Change</button></div><label class="portion-label">How much did you eat?<div class="portion-input-row"><input id="portion-grams" type="number" min="1" value="100"><span>grams</span></div></label><label class="meal-type-label">Add to<select id="portion-meal-type"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></label><div id="portion-nutrition" class="portion-nutrition"></div><div class="portion-actions"><button type="button" class="primary" id="add-selected-food">Add portion to diary</button><button type="button" class="secondary" id="save-selected-food">♡ Save food</button></div></div><div id="food-search-results" class="food-results" aria-live="polite"></div>'+
+''+
 '<details class="manual-food-details"><summary>Cannot find your food? Enter it manually</summary><form id="manual-meal-form" class="manual-food-grid"><label>Food name<input name="name" required placeholder="e.g. Homemade chicken wrap"></label><label>Calories for amount eaten<input name="calories" type="number" min="0" required></label><label>Protein (g)<input name="protein" type="number" min="0" step=".1"></label><label>Carbs (g)<input name="carbs" type="number" min="0" step=".1"></label><label>Fat (g)<input name="fats" type="number" min="0" step=".1"></label><label>Meal<select name="type"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></label><button class="primary">Add food</button></form></details></article>'+
 '<article class="card nutrition-goal-card"><p class="eyebrow">YOUR DAILY TARGET</p><h2>How much do you want to eat a day?</h2><p>Set your calorie target here. Change it whenever you need.</p><form id="nutrition-goals-form" class="goal-form"><label>Daily calories (kcal)<input name="calories" type="number" min="1" placeholder="e.g. 2000" required></label><details><summary>Optional macro targets</summary><div class="goal-macros"><label>Protein (g)<input name="protein" type="number" min="0" step=".1"></label><label>Carbs (g)<input name="carbs" type="number" min="0" step=".1"></label><label>Fat (g)<input name="fats" type="number" min="0" step=".1"></label></div></details><button class="secondary">Save daily target</button></form></article></section>'+
 '<section class="card nutrition-diary-card"><div class="card-heading"><div><p class="eyebrow">YOUR DAY AT A GLANCE</p><h2>Food diary</h2></div><span class="pill" id="diary-item-count">0 foods</span></div><div id="meal-list" class="meal-groups"></div></section>'+
@@ -225,56 +225,57 @@ function bloomLocalFoodSearch(query,foods){
  }).filter(Boolean).sort((a,b)=>b.score-a.score||a.food.name.localeCompare(b.food.name)).slice(0,45).map(x=>x.food);
 }
 async function bloomSearch(query){
- const clean=String(query||"").trim().replace(/\\s+/g," ");
+ const clean=String(query||"").trim().replace(/\s+/g," ");
  if(!clean)return;
  const status=$("food-search-status"),results=$("food-search-results"),button=$("food-search-form").querySelector("button");
- status.textContent="Searching UK foods and supermarket products…";
- results.innerHTML='<div class="food-search-loading"><span class="loading-dot"></span><span>Finding matching foods…</span></div>';
+ status.textContent="Searching the food database and supermarket catalogue…";
+ results.innerHTML='<div class="food-search-loading"><span class="loading-dot"></span><span>Searching food databases…</span></div>';
  if(button){button.disabled=true;button.textContent="Searching…";}
- const queryWords=clean.split(" ").filter(Boolean);
- const requestedAldi=queryWords.some(word=>word.toLowerCase()==="aldi");
- const searchText=queryWords.filter(word=>word.toLowerCase()!=="aldi").join(" ")||clean;
- let localResults=[];
- try{
-  const foods=await bloomLoadFoodDatabase();
-  // Retailer names are filters, not food-name tokens: "Aldi orange juice"
-  // should still return the generic orange-juice nutrition entry as a fallback.
-  localResults=bloomLocalFoodSearch(searchText,foods);
- }catch(e){console.warn("BLOOM generic food database:",e);}
- let productResults=[];
+ const queryWords=clean.split(/\s+/).filter(Boolean),requestedAldi=queryWords.some(w=>/^aldi$/i.test(w));
+ const searchText=queryWords.filter(w=>!/^aldi$/i.test(w)).join(" ")||clean;
+ let localResults=[],productResults=[];
+ try{localResults=bloomLocalFoodSearch(searchText,await bloomLoadFoodDatabase());}catch(e){console.warn("BLOOM local food database:",e);}
  try{
   const fields="product_name,generic_name,brands,nutriments,code,lang,languages_tags,countries_tags,quantity,serving_size,complete,completeness,unique_scans_n,scans_n,last_modified_t";
-  const allProducts=[];
-  for(let page=1;page<=3;page++){
-   const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(requestedAldi?clean:searchText)+"&search_simple=1&action=process&json=1&page_size=100&page="+page+"&lc=en&countries_tags_en=united-kingdom&fields="+fields;
-   const response=await fetch(url,{headers:{"Accept":"application/json"}});
-   if(!response.ok)throw new Error("Branded product search unavailable");
-   const data=await response.json();
-   allProducts.push(...(data.products||[]));
-   if(!(data.products||[]).length||allProducts.length>=Number(data.count||0))break;
+  const queries=requestedAldi?[searchText,clean]:[searchText];
+  const allProducts=[],seenCodes=new Set();
+  for(const term of queries){
+   for(let page=1;page<=4;page++){
+    const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(term)+"&search_simple=1&action=process&json=1&page_size=100&page="+page+"&lc=en&fields="+fields;
+    const response=await fetch(url,{headers:{"Accept":"application/json"}});
+    if(!response.ok)throw new Error("Open Food Facts is temporarily unavailable");
+    const data=await response.json();
+    for(const product of data.products||[]){const code=String(product.code||product.product_name||"");if(!seenCodes.has(code)){seenCodes.add(code);allProducts.push(product);}}
+    if(!(data.products||[]).length||allProducts.length>=Math.min(Number(data.count||0),400))break;
+   }
   }
   const hasValue=v=>v!==undefined&&v!==null&&v!==""&&Number.isFinite(Number(v));
   const words=searchText.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
   productResults=allProducts.map(p=>{
    const n=p.nutriments||{},name=String(p.product_name||"").toLowerCase(),generic=String(p.generic_name||"").toLowerCase(),brand=String(p.brands||"").toLowerCase();
-   const parts=(name+" "+generic).replace(/[^a-z0-9]+/g," ").split(/\\s+/);
-   const matched=words.filter(w=>parts.some(part=>part===w||part.startsWith(w))).length;
+   const parts=(name+" "+generic).replace(/[^a-z0-9]+/g," ").split(/\s+/);
+   const matched=words.filter(w=>parts.some(part=>part===w||part.startsWith(w)||w.startsWith(part)&&part.length>3)).length;
    const kcal=n["energy-kcal_100g"]??(hasValue(n["energy-kj_100g"])?Number(n["energy-kj_100g"])/4.184:undefined);
    const complete=hasValue(kcal)&&["proteins_100g","carbohydrates_100g","fat_100g"].every(k=>hasValue(n[k]));
-   if(!p.product_name||!complete||matched!==words.length||(requestedAldi&&!brand.includes("aldi")))return null;
-   const score=(name.includes(searchText.toLowerCase())?80:0)+(name.startsWith(searchText.toLowerCase())?25:0)+matched*10+(requestedAldi?50:0);
+   if(!p.product_name||!complete||matched!==words.length)return null;
+   const isAldi=/\baldi\b/i.test(brand)||String(p.brands_tags||[]).some?.(x=>String(x).includes("aldi"));
    const v=bloomProductNutrients(p);
-   return {food:{name:p.product_name,brand:p.brands||"Branded product",...v},score};
-  }).filter(Boolean).sort((a,b)=>b.score-a.score).slice(0,20).map(x=>x.food);
- }catch(e){console.warn("BLOOM branded product search:",e);}
- const combined=[...localResults,...productResults],seen=new Set();
- const unique=combined.filter(x=>{const k=(x.name+" "+x.brand).toLowerCase();if(seen.has(k))return false;seen.add(k);return true;}).slice(0,45);
+   return {food:{name:p.product_name,brand:p.brands||"Branded product",...v},score:(name.includes(searchText.toLowerCase())?80:0)+(name.startsWith(searchText.toLowerCase())?25:0)+matched*10+(isAldi?120:0),isAldi};
+  }).filter(Boolean).sort((a,b)=>b.score-a.score);
+  if(requestedAldi){
+   const aldi=productResults.filter(x=>x.isAldi);
+   if(aldi.length)productResults=aldi;
+  }
+ }catch(e){console.warn("BLOOM supermarket search:",e);}
+ const combined=[...productResults.map(x=>x.food),...localResults],seen=new Set();
+ const unique=combined.filter(x=>{const k=(x.name+" "+x.brand).toLowerCase();if(seen.has(k))return false;seen.add(k);return true;}).slice(0,60);
  window.bloomSearchResults=unique;
+ const aldiFound=requestedAldi&&productResults.some(x=>x.isAldi);
  if(!unique.length){
-  status.textContent="No close matches found for “"+clean+"”. Try a shorter or alternative food name.";
-  results.innerHTML='<div class="food-empty"><b>No matches found</b><span>Try a simpler name, such as “beef”, “rice”, “chicken”, “potato” or “apple”. You can also enter the nutrition from the packet manually.</span></div>';
+  status.textContent="No verified matches found for “"+clean+"”. Try a shorter name or barcode.";
+  results.innerHTML='<div class="food-empty"><b>No matches found</b><span>Try another product name, scan its barcode, or enter the nutrition from the packet manually.</span></div>';
  }else{
-  status.textContent=unique.length+" matches · UK food entries first, plus UK supermarket products where available. Nutrition values are per 100g; check the packet for branded foods.";
+  status.textContent=(requestedAldi?(aldiFound?"Aldi-branded products are prioritised. ":"No verified Aldi-branded match was found, so showing other close matches. "):"")+(unique.length+" matches · branded products and generic food entries. Values are per 100g; check packaging for branded foods.");
   results.innerHTML=unique.map((food,i)=>'<button type="button" class="food-result" data-food-index="'+i+'"><span class="food-result-main"><b>'+esc(food.name)+'</b><small>'+esc(food.brand)+'</small><em>Protein '+bloomFmt(food.protein)+'g · Carbs '+bloomFmt(food.carbs)+'g · Fat '+bloomFmt(food.fats)+'g</em></span><strong>'+Math.round(food.calories)+'<small>kcal / 100g</small><span class="food-result-arrow">›</span></strong></button>').join("");
  }
  if(button){button.disabled=false;button.textContent="Search foods";}
