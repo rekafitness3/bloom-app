@@ -1395,3 +1395,43 @@ html[data-theme="performance"] .secondary{background:linear-gradient(145deg,#3b4
 
 /* Dashboard: clearer macro remainders, quick actions and hydration */
 .dashboard-macro-legend>div{grid-template-columns:12px minmax(0,1fr) auto;row-gap:3px}.dashboard-macro-legend>div small{grid-column:2/4;color:var(--muted);font-size:11px}.dashboard-quick-actions{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 2px;padding-top:18px;border-top:1px solid var(--line)}.dashboard-quick-actions button{min-height:40px}.dashboard-water-stat .week-track{margin-top:12px}.dashboard-water-stat .week-track i{background:#8caeb0}.dashboard-week-day{grid-template-columns:42px minmax(0,1fr) 76px}.dashboard-week-food{display:grid;gap:5px}.dashboard-week-food small{color:var(--muted);font-size:10px}.dashboard-week-day>.dashboard-week-food .week-track{height:7px}.dashboard-week-day>b{font-size:10px}@media(max-width:560px){.dashboard-quick-actions{display:grid;grid-template-columns:1fr 1fr}.dashboard-quick-actions button:last-child{grid-column:1/-1}.dashboard-week-day{grid-template-columns:34px minmax(0,1fr) 65px}}
+
+
+/* BLOOM 30 Dec: stronger meal diary hierarchy, reliable product-search feedback and progress trends. */
+.diary-meal-slot{display:flex;flex-direction:column;min-width:0;padding:18px;border:1px solid var(--line);border-radius:17px;background:var(--surface, var(--white));box-shadow:0 5px 18px rgba(40,30,24,.035)}
+.diary-meal-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.diary-meal-heading>div{display:flex;align-items:center;gap:11px;min-width:0}
+.diary-meal-mark{display:grid;place-items:center;width:35px;height:35px;flex:0 0 35px;border-radius:11px;background:var(--surface-soft,#f2ece7);font-size:11px;font-weight:750;letter-spacing:.04em;color:var(--muted)}
+.diary-meal-heading h3{margin:0;font:600 17px 'Playfair Display'}
+.diary-meal-heading small{display:block;margin-top:4px;color:var(--muted);font-size:11px}
+.diary-log-button{min-height:36px;padding:0 12px;font-size:11px;white-space:nowrap}
+.diary-meal-entries{display:grid}
+.diary-food-entry{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
+.diary-food-entry>div:first-child{display:grid;gap:5px;min-width:0}
+.diary-food-entry b{font-size:12px;overflow-wrap:anywhere}
+.diary-food-entry small{font-size:10px;line-height:1.5;color:var(--muted)}
+.diary-food-actions{display:flex;gap:7px;flex-shrink:0}
+.diary-food-actions .text-button{font-size:10px;padding:5px 2px}
+.diary-meal-empty{margin:14px 0;color:var(--muted);font-size:11px;line-height:1.5}
+.diary-meal-macros{display:flex;gap:13px;flex-wrap:wrap;margin-top:auto;padding-top:12px;color:var(--muted);font-size:10px}
+.diary-meal-macros b{color:var(--ink);font-weight:650}
+.progress-hub{display:grid;gap:20px}
+.progress-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.progress-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.progress-trend-card{overflow:hidden}
+.progress-trend-summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin:18px 0 8px}
+.progress-trend-summary b{color:var(--ink);font-size:14px}
+.progress-trend-spacer{flex:1}
+.progress-weight-chart{height:175px;display:flex;align-items:flex-end;gap:clamp(8px,2vw,20px);padding:12px 8px 0;border-bottom:1px solid var(--line)}
+.progress-weight-point{height:100%;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
+.progress-weight-point>span{font-size:10px;color:var(--muted);font-weight:650}
+.progress-weight-point>i{display:block;width:min(100%,34px);min-height:10px;border-radius:8px 8px 2px 2px;background:linear-gradient(180deg,var(--accent,#b98c83),var(--accent-soft,#e8d8d2))}
+.progress-weight-point>small{font-size:9px;color:var(--muted);white-space:nowrap}
+.food-result small{display:block}
+@media(max-width:900px){.progress-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.progress-stat-grid{grid-template-columns:1fr 1fr}.diary-meal-slot{padding:14px}.diary-meal-heading{align-items:flex-start}.diary-log-button{padding:0 9px}.diary-food-entry{align-items:flex-start}.diary-food-actions{gap:5px}.progress-weight-chart{gap:6px}}
+html[data-theme="performance"] .diary-meal-slot{background:#171d22;border-color:#333c44;box-shadow:none}
+html[data-theme="performance"] .diary-meal-mark{background:#252d34;color:#b7c0c8}
+html[data-theme="performance"] .diary-meal-macros b,html[data-theme="performance"] .progress-trend-summary b{color:#eef1f4}
+html[data-theme="performance"] .progress-weight-point>i{background:linear-gradient(180deg,#aeb8c1,#56616b)}
+html[data-theme="midnight"] .diary-meal-slot{background:#40342e;border-color:#655448}
