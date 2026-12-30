@@ -16,7 +16,7 @@ const bloomAuthStorage={
 };
 if(SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith("PASTE_")){
   db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:bloomAuthStorage}});
-  db.auth.getSession().then(({data,error})=>{if(error){notice("Please sign in again to continue.");return;}if(data.session){user=data.session.user;openApp()}});
+  db.auth.getSession().then(({data,error})=>{if(error){notice("Please sign in again to continue: "+error.message);return;}if(data.session){user=data.session.user;openApp()}}).catch(error=>{notice("BLOOM could not restore your saved login. Please sign in again. "+(error?.message||""));});
 }else notice("Setup needed: add your Supabase project URL and publishable key to app.js before signing in.");
 $("auth-form").addEventListener("submit",async e=>{
  e.preventDefault();
@@ -82,7 +82,21 @@ workouts:`<div class="grid"><article class="card"><h2>Workout diary</h2><form id
 nutrition:`<div class="grid"><article class="card"><h2>Food diary</h2><p>Log meals and nutrition. Food search and barcode lookup are future additions once a suitable free data source is integrated.</p><form id="meal-form" class="form"><label>Meal name<input name="name" required placeholder="e.g. Greek yoghurt and berries"></label><label>Meal type<select name="type"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></label><label>Calories<input name="calories" type="number" min="0"></label><label>Protein (g)<input name="protein" type="number" min="0" step=".1"></label><label>Carbs (g)<input name="carbs" type="number" min="0" step=".1"></label><label>Fat (g)<input name="fats" type="number" min="0" step=".1"></label><button class="primary">Add meal</button></form></article><article class="card"><h2>Today's meals</h2><div id="meal-list">Loading…</div><div class="entry"><strong>Total calories</strong><strong class="metric" id="cal-total">0</strong></div></article></div>`,
 journal:`<div class="grid"><article class="card"><h2>Your journal</h2><form id="journal-form" class="form"><label>Title<input name="title" placeholder="A little note…"></label><label>Entry<textarea name="content" rows="6" required placeholder="Write whatever is on your mind…"></textarea></label><button class="primary">Save entry</button></form></article><article class="card"><h2>Recent entries</h2><div id="journal-list">Loading…</div></article></div>`
 };
-function openApp(){$("login").classList.add("hidden");$("app").classList.remove("hidden");$("today-date").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",month:"long",day:"numeric"}).toUpperCase();loadTheme();show("today")}
+function openApp(){
+ try{
+  if(!$("login")||!$("app")||!$("today-date")||!$("content"))throw new Error("The app screen could not be prepared.");
+  $("today-date").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",month:"long",day:"numeric"}).toUpperCase();
+  loadTheme();
+  show("today");
+  $("login").classList.add("hidden");
+  $("app").classList.remove("hidden");
+ }catch(error){
+  $("app")?.classList.add("hidden");
+  $("login")?.classList.remove("hidden");
+  notice("Your account signed in, but BLOOM couldn't open the dashboard. Please try refreshing. "+(error?.message||""));
+  console.error("BLOOM could not open the app:",error);
+ }
+}
 function show(page){document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("content").innerHTML=templates[page];$("page-title").textContent=({today:"A fresh start.",habits:"Little things add up.",workouts:"Move in your own way.",nutrition:"Nourish yourself.",journal:"A space for you."})[page];if(page==="habits")loadHabits();if(page==="workouts")loadWorkouts();if(page==="nutrition")loadMeals();if(page==="journal")loadJournal();bind(page)}
 document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>show(b.dataset.page)));
 async function loadHabits(){const {data,error}=await db.from("habits").select("id,name,icon").order("created_at");if(error)return toast(error.message);const {data:logs}=await db.from("habit_logs").select("habit_id").eq("completed_on",today()).eq("completed",true);const done=new Set((logs||[]).map(x=>x.habit_id));const html=(data||[]).map(h=>`<div class="entry habit-entry"><label><input type="checkbox" class="habit-tick" data-id="${h.id}" ${done.has(h.id)?"checked":""}> ${esc(h.icon||"♡")} ${esc(h.name)}</label><button type="button" class="delete-item" data-delete-habit="${h.id}" aria-label="Delete ${esc(h.name)}">Delete</button></div>`).join("")||"<p>No habits yet — add your first one.</p>";if($("habit-list"))$("habit-list").innerHTML=html;if($("today-habits"))$("today-habits").innerHTML=html;document.querySelectorAll(".habit-tick").forEach(c=>c.addEventListener("change",async()=>{const r=await db.from("habit_logs").upsert({user_id:user.id,habit_id:c.dataset.id,completed_on:today(),completed:c.checked},{onConflict:"habit_id,completed_on"});if(r.error)toast(r.error.message);else loadHabits()}))}
