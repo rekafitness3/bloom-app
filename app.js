@@ -617,3 +617,95 @@ bind=function(page){
 };
 const bloomExpandedShow=show;
 show=function(page){bloomExpandedShow(page);if(page==="challenges"||page==="wellbeing")$("page-title").textContent=page==="challenges"?"Your challenge journey.":"Look after yourself.";};
+
+
+// ─────────────────────────────────────────────────────────────
+// BLOOM COMPLETE: strength library, saved meals, progress insights,
+// daily guidance, weekly review and account data export.
+// User-owned feature data is stored in Supabase account metadata.
+// ─────────────────────────────────────────────────────────────
+const BLOOM_EXERCISES = [
+ ["Barbell hip thrust","Glutes"],["Dumbbell Romanian deadlift","Glutes"],["Cable kickback","Glutes"],["Hip abduction","Glutes"],["Goblet squat","Lower body"],["Leg press","Lower body"],["Leg extension","Lower body"],["Leg curl","Lower body"],["Step-up","Lower body"],["Lat pulldown","Upper body"],["Seated cable row","Upper body"],["Dumbbell shoulder press","Upper body"],["Chest press","Upper body"],["Bicep curl","Arms"],["Tricep pushdown","Arms"],["Plank","Core"],["Dead bug","Core"],["Treadmill walk","Cardio"],["Cycling","Cardio"]
+];
+function bloomExerciseLibrary(){return bloomMeta("bloom_exercise_library",BLOOM_EXERCISES.map(([name,group])=>({id:name.toLowerCase().replace(/[^a-z0-9]+/g,"-"),name,group})));}
+function bloomStrengthLogs(){return bloomMeta("bloom_strength_logs",[])||[];}
+function bloomRenderStrength(){
+ const host=$("strength-library-list");if(!host)return;
+ const filter=$("strength-filter")?.value||"All",query=($("strength-search")?.value||"").trim().toLowerCase();
+ const rows=bloomExerciseLibrary().filter(x=>(filter==="All"||x.group===filter)&&(!query||x.name.toLowerCase().includes(query)));
+ const logs=bloomStrengthLogs();
+ host.innerHTML=rows.length?rows.map(x=>{const best=logs.filter(l=>l.exerciseId===x.id).reduce((m,l)=>Math.max(m,Number(l.weight)||0),0);return '<div class="strength-exercise"><div><b>'+esc(x.name)+'</b><small>'+esc(x.group)+(best?' · Best '+bloomFmt(best)+' kg':'')+'</small></div><button type="button" class="secondary" data-log-exercise="'+esc(x.id)+'">Log sets</button></div>'}).join(""):'<p>No exercises match that search.</p>';
+ const history=$("strength-history");if(history)history.innerHTML=logs.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12).map(x=>'<div class="entry"><span><b>'+esc(x.exercise)+'</b><small>'+bloomDateLabel(x.date,{day:"numeric",month:"short"})+' · '+x.sets+' × '+x.reps+' · '+x.weight+' kg</small></span><button class="text-button" type="button" data-delete-strength="'+esc(x.id)+'">Delete</button></div>').join("")||'<p>Your logged sets will appear here.</p>';
+}
+function bloomRenderSavedMeals(){
+ const host=$("saved-meal-list");if(!host)return;const rows=bloomMeta("bloom_saved_meals",[])||[];
+ host.innerHTML=rows.length?rows.map((x,i)=>'<div class="food-favourite"><div class="food-favourite-copy"><b>'+esc(x.name)+'</b><small>'+Math.round(x.calories)+' kcal · P '+bloomFmt(x.protein)+'g · C '+bloomFmt(x.carbs)+'g · F '+bloomFmt(x.fats)+'g per serving</small></div><div class="food-favourite-actions"><button type="button" class="secondary" data-add-saved-meal="'+i+'">Add to diary</button><button type="button" class="text-button" data-delete-saved-meal="'+i+'">Remove</button></div></div>').join(""):'<p class="empty-meal">Save a regular meal or recipe here to log it again quickly.</p>';
+}
+function bloomRenderMeasurementChart(){
+ const host=$("measurement-chart");if(!host)return;
+ const metric=$("measurement-metric")?.value||"weight";
+ const rows=(bloomMeta("bloom_measurements",[])||[]).filter(x=>x[metric]!==""&&x[metric]!=null&&Number.isFinite(Number(x[metric]))).sort((a,b)=>a.date.localeCompare(b.date)).slice(-12);
+ if(!rows.length){host.innerHTML='<p>Add a few check-ins to see your trend here.</p>';return;}
+ const vals=rows.map(x=>Number(x[metric])),min=Math.min(...vals),max=Math.max(...vals),range=max-min||1;
+ host.innerHTML='<div class="measurement-plot">'+rows.map((x,i)=>'<div class="measurement-plot-point"><div class="measurement-plot-value">'+bloomFmt(vals[i])+'</div><div class="measurement-plot-track"><i style="height:'+Math.max(8,18+(vals[i]-min)/range*82)+'%"></i></div><small>'+bloomDateLabel(x.date,{day:"numeric",month:"short"})+'</small></div>').join("")+'</div><p class="hint">Showing '+rows.length+' most recent check-ins · '+(metric==="weight"?"kg":"cm")+'</p>';
+}
+function bloomBuildDailyFocus(){
+ const habits=bloomMeta("bloom_daily_priorities",[])||[];
+ const defaults=["Plan one thing that matters today","Move in a way that feels good","Make time for a balanced meal"];
+ return '<article class="card wide daily-focus-card"><div class="card-heading"><div><p class="eyebrow">YOUR PERSONAL ASSISTANT</p><h2>Today’s focus</h2><p>A few useful prompts to keep your day on track.</p></div><span class="pill">'+bloomDateLabel(today(),{weekday:"short",day:"numeric",month:"short"})+'</span></div><div class="daily-focus-list">'+defaults.map((x,i)=>'<label><input type="checkbox" data-focus-check="'+i+'" '+(habits.includes(i)?"checked":"")+'><span>'+x+'</span></label>').join("")+'</div><p class="hint">Your check-ins are yours to shape. These are gentle prompts, not rules.</p></article>';
+}
+function bloomRenderWeeklyReview(){
+ const host=$("weekly-review");if(!host)return;
+ const logs=bloomStrengthLogs(),since=new Date(Date.now()-6*86400000).toISOString().slice(0,10),recent=logs.filter(x=>x.date>=since);
+ const sessions=new Set(recent.map(x=>x.date)).size,sets=recent.reduce((n,x)=>n+Number(x.sets||0),0);
+ const meals=bloomMeta("bloom_saved_meals",[])||[];
+ host.innerHTML='<div class="weekly-review-grid"><div><strong>'+sessions+'</strong><small>Strength days logged</small></div><div><strong>'+sets+'</strong><small>Working sets logged</small></div><div><strong>'+meals.length+'</strong><small>Saved meals</small></div></div><p class="hint">Your weekly reset: review what felt good, choose a training focus and save a meal plan for the week ahead.</p><button type="button" class="secondary" id="weekly-reset-button">Create my weekly reset</button><p id="weekly-reset-message" class="hint" aria-live="polite"></p>';
+}
+const bloomPreviousLoadDashboard=loadDashboard;
+loadDashboard=async function(){
+ await bloomPreviousLoadDashboard();
+ const week=$("dashboard-week")?.closest(".card");
+ if(week&&!$("daily-focus-mount")){const mount=document.createElement("div");mount.id="daily-focus-mount";mount.innerHTML=bloomBuildDailyFocus();week.parentElement.insertBefore(mount,week);}
+};
+const bloomPreviousRenderMeasurements=bloomRenderMeasurements;
+bloomRenderMeasurements=function(){bloomPreviousRenderMeasurements();bloomRenderMeasurementChart();};
+const bloomPreviousLoadReports=bloomLoadReports;
+bloomLoadReports=async function(){await bloomPreviousLoadReports();bloomRenderWeeklyReview();};
+const bloomPreviousShowComplete=show;
+show=function(page){
+ bloomPreviousShowComplete(page);
+ if(page==="workouts"){
+  const grid=$("content").querySelector(".grid");
+  if(grid&&!$("strength-training-card")){
+   const card=document.createElement("article");card.className="card wide";card.id="strength-training-card";
+   card.innerHTML='<div class="card-heading"><div><p class="eyebrow">STRENGTH STUDIO</p><h2>Exercise library</h2><p>Choose an exercise and record your working sets, reps and weight.</p></div></div><div class="strength-tools"><input id="strength-search" placeholder="Find an exercise…" aria-label="Search exercises"><select id="strength-filter" aria-label="Filter exercise category"><option>All</option><option>Glutes</option><option>Lower body</option><option>Upper body</option><option>Arms</option><option>Core</option><option>Cardio</option></select></div><div id="strength-library-list"></div><div class="strength-log-panel hidden" id="strength-log-panel"><h3 id="strength-log-title">Log exercise</h3><form id="strength-log-form" class="strength-log-form"><label>Sets<input name="sets" type="number" min="1" max="30" value="3" required></label><label>Reps<input name="reps" type="number" min="1" max="100" value="10" required></label><label>Weight (kg)<input name="weight" type="number" min="0" step=".5" value="0" required></label><button class="primary">Save sets</button></form><div class="rest-timer"><b id="rest-timer-display">01:30</b><button type="button" class="secondary" id="rest-timer-start">Start 90-sec rest</button><button type="button" class="text-button" id="rest-timer-reset">Reset</button></div></div><h3>Recent strength log</h3><div id="strength-history"></div>';
+   grid.append(card);
+   $("strength-search").addEventListener("input",bloomRenderStrength);$("strength-filter").addEventListener("change",bloomRenderStrength);
+   $("strength-library-list").addEventListener("click",e=>{const b=e.target.closest("[data-log-exercise]");if(!b)return;const ex=bloomExerciseLibrary().find(x=>x.id===b.dataset.logExercise);if(!ex)return;window.bloomActiveExercise=ex;$("strength-log-title").textContent="Log "+ex.name;$("strength-log-panel").classList.remove("hidden");$("strength-log-panel").scrollIntoView({behavior:"smooth",block:"center"});});
+   $("strength-log-form").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,ex=window.bloomActiveExercise;if(!ex)return;const rows=bloomStrengthLogs();rows.push({id:bloomNewId(),date:today(),exerciseId:ex.id,exercise:ex.name,sets:Number(f.elements.sets.value),reps:Number(f.elements.reps.value),weight:Number(f.elements.weight.value)});if(await bloomSaveMeta("bloom_strength_logs",rows)){const r=await db.from("workouts").insert({user_id:user.id,workout_date:today(),workout_type:"Strength training",duration_minutes:0,notes:ex.name+" · "+f.elements.sets.value+" sets × "+f.elements.reps.value+" reps · "+f.elements.weight.value+" kg"});if(r.error)toast("Strength log saved, but workout diary could not update: "+r.error.message);else toast("Strength sets saved");bloomRenderStrength();}});
+   $("strength-history").addEventListener("click",async e=>{const b=e.target.closest("[data-delete-strength]");if(!b)return;const rows=bloomStrengthLogs().filter(x=>x.id!==b.dataset.deleteStrength);if(await bloomSaveMeta("bloom_strength_logs",rows)){toast("Strength entry removed");bloomRenderStrength();}});
+   let restRemaining=90,restInterval=null;const display=$("rest-timer-display"),start=$("rest-timer-start");
+   const renderTimer=()=>display.textContent=String(Math.floor(restRemaining/60)).padStart(2,"0")+":"+String(restRemaining%60).padStart(2,"0");
+   start.addEventListener("click",()=>{if(restInterval){clearInterval(restInterval);restInterval=null;start.textContent="Resume rest";return;}start.textContent="Pause rest";restInterval=setInterval(()=>{restRemaining--;renderTimer();if(restRemaining<=0){clearInterval(restInterval);restInterval=null;start.textContent="Start again";toast("Rest timer complete");}},1000);});
+   $("rest-timer-reset").addEventListener("click",()=>{if(restInterval)clearInterval(restInterval);restInterval=null;restRemaining=90;renderTimer();start.textContent="Start 90-sec rest";});renderTimer();bloomRenderStrength();
+  }
+ }
+ if(page==="nutrition"){
+  const card=document.createElement("article");card.className="card saved-meals-card wide";card.innerHTML='<div class="card-heading"><div><p class="eyebrow">YOUR RECIPE COLLECTION</p><h2>Saved meals & recipes</h2><p>Save a meal with its macros, then add it to your diary whenever you have it.</p></div></div><form id="saved-meal-form" class="saved-meal-form"><label>Meal or recipe name<input name="name" required placeholder="e.g. Chicken and rice bowl"></label><label>Calories per serving<input name="calories" type="number" min="0" required></label><label>Protein (g)<input name="protein" type="number" min="0" step=".1"></label><label>Carbs (g)<input name="carbs" type="number" min="0" step=".1"></label><label>Fat (g)<input name="fats" type="number" min="0" step=".1"></label><button class="primary">Save meal</button></form><div id="saved-meal-list"></div>';
+  $("content").append(card);bloomRenderSavedMeals();
+  $("saved-meal-form").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,rows=bloomMeta("bloom_saved_meals",[])||[];rows.push({id:bloomNewId(),name:f.elements.name.value.trim(),calories:Number(f.elements.calories.value)||0,protein:Number(f.elements.protein.value)||0,carbs:Number(f.elements.carbs.value)||0,fats:Number(f.elements.fats.value)||0});if(await bloomSaveMeta("bloom_saved_meals",rows)){toast("Meal saved");f.reset();bloomRenderSavedMeals();}});
+  $("saved-meal-list").addEventListener("click",async e=>{const add=e.target.closest("[data-add-saved-meal]"),del=e.target.closest("[data-delete-saved-meal]");let rows=bloomMeta("bloom_saved_meals",[])||[];if(add){const x=rows[Number(add.dataset.addSavedMeal)];if(!x)return;const r=await db.from("meals").insert({user_id:user.id,meal_date:today(),name:x.name,meal_type:"Meal",calories:x.calories,protein:x.protein,carbs:x.carbs,fats:x.fats,fibre:0});if(r.error)return toast(r.error.message);toast("Saved meal added to today's diary");loadMeals();return;}if(del){rows.splice(Number(del.dataset.deleteSavedMeal),1);if(await bloomSaveMeta("bloom_saved_meals",rows)){toast("Saved meal removed");bloomRenderSavedMeals();}}});
+ }
+ if(page==="measurements"){
+  const host=$("measurement-history")?.parentElement;
+  if(host&&!$("measurement-chart-card")){const card=document.createElement("article");card.className="card wide";card.id="measurement-chart-card";card.innerHTML='<div class="card-heading"><div><p class="eyebrow">YOUR TRENDS</p><h2>Progress over time</h2></div><select id="measurement-metric"><option value="weight">Weight (kg)</option><option value="waist">Waist (cm)</option><option value="hips">Hips (cm)</option><option value="thigh">Thigh (cm)</option><option value="arm">Arm (cm)</option></select></div><div id="measurement-chart"></div>';host.parentElement.append(card);$("measurement-metric").addEventListener("change",bloomRenderMeasurementChart);bloomRenderMeasurementChart();}
+ }
+ if(page==="reports"){const host=$("content").querySelector(".grid");if(host&&!$("weekly-review-card")){const card=document.createElement("article");card.className="card wide";card.id="weekly-review-card";card.innerHTML='<p class="eyebrow">YOUR WEEKLY RESET</p><h2>Weekly review</h2><div id="weekly-review">Building your summary…</div>';host.append(card);bloomRenderWeeklyReview();}}
+ if(page==="profile"){
+  const host=$("content").querySelector(".grid");if(host&&!$("export-data-button")){const card=document.createElement("article");card.className="card wide";card.innerHTML='<p class="eyebrow">YOUR DATA</p><h2>Take your data with you</h2><p>Download a copy of your BLOOM account data and personal logs.</p><button class="secondary" id="export-data-button" type="button">Export my BLOOM data</button>';host.append(card);$("export-data-button").addEventListener("click",async()=>{const [meals,workouts,habits,journal]=await Promise.all([db.from("meals").select("*").eq("user_id",user.id),db.from("workouts").select("*").eq("user_id",user.id),db.from("habits").select("*").eq("user_id",user.id),db.from("journal_entries").select("*").eq("user_id",user.id)]);const err=[meals,workouts,habits,journal].find(x=>x.error);if(err)return toast("Export failed: "+err.error.message);const payload={exportedAt:new Date().toISOString(),account:user.email,meals:meals.data,workouts:workouts.data,habits:habits.data,journal:journal.data,personalMetadata:user.user_metadata};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="bloom-data-export-"+today()+".json";link.click();URL.revokeObjectURL(url);toast("Your BLOOM data export is ready");});}
+ }
+ if(page==="today"){
+  const mount=$("daily-focus-mount");if(mount){mount.innerHTML=bloomBuildDailyFocus();mount.addEventListener("change",async e=>{const c=e.target.closest("[data-focus-check]");if(!c)return;let rows=bloomMeta("bloom_daily_priorities",[])||[];rows=c.checked?[...new Set([...rows,Number(c.dataset.focusCheck)])]:rows.filter(x=>x!==Number(c.dataset.focusCheck));await bloomSaveMeta("bloom_daily_priorities",rows);});}
+ }
+ if(page==="reports"){$("weekly-review")?.addEventListener("click",e=>{if(e.target.closest("#weekly-reset-button")){$("weekly-reset-message").textContent="This week: review your training consistency, choose your next workout focus, and plan a few easy meals. Your summary is based on the strength logs and saved meals in BLOOM.";}});}
+};
