@@ -169,7 +169,7 @@ async function loadMeals(){
  $("cal-progress").style.width=Math.min(100,target?totals.calories/target*100:0)+"%";
  $("macro-summary").innerHTML=[["Protein","protein"],["Carbs","carbs"],["Fat","fats"]].map(([l,k])=>'<div class="macro-item"><b>'+bloomFmt(totals[k])+'g</b><span>'+l+(goals[k]?' / '+bloomFmt(goals[k])+'g':'')+'</span>'+(goals[k]?'<div class="week-track"><i style="width:'+Math.min(100,totals[k]/goals[k]*100)+'%"></i></div>':'')+'</div>').join("");
  const savedPortions=user.user_metadata?.bloom_meal_nutrition||{};
- $("meal-list").innerHTML=["Breakfast","Lunch","Dinner","Snack"].map(type=>{const items=meals.filter(m=>(m.meal_type||"Snack").toLowerCase()===type.toLowerCase());return '<div class="meal-group"><div class="meal-group-heading"><h3>'+type+'</h3><span>'+items.reduce((n,m)=>n+Number(m.calories||0),0).toLocaleString("en-GB")+' kcal</span></div>'+(items.map(m=>{const p=savedPortions[m.id];return '<div class="meal-entry"><div><b>'+esc(m.name)+'</b><small>'+bloomFmt(m.protein)+'g protein · '+bloomFmt(m.carbs)+'g carbs · '+bloomFmt(m.fats)+'g fat</small>'+(p?'<div class="portion-edit"><label>Amount <input type="number" min="1" step="1" value="'+p.grams+'" data-edit-grams="'+m.id+'"> g</label><button type="button" class="text-button" data-update-portion="'+m.id+'">Update</button></div>':'')+'</div><div class="meal-entry-actions"><strong>'+Math.round(Number(m.calories||0)).toLocaleString("en-GB")+' kcal</strong><button type="button" class="text-button" data-edit-food="'+m.id+'">Edit nutrition</button></div></div>'}).join("")||'<p class="empty-meal">Nothing added yet</p>')+'</div>'}).join("");
+ $("meal-list").innerHTML=["Breakfast","Lunch","Dinner","Snack"].map(type=>{const items=meals.filter(m=>(m.meal_type||"Snack").toLowerCase()===type.toLowerCase());return '<div class="meal-group"><div class="meal-group-heading"><h3>'+type+'</h3><span>'+items.reduce((n,m)=>n+Number(m.calories||0),0).toLocaleString("en-GB")+' kcal</span></div>'+(items.map(m=>{const p=savedPortions[m.id];return '<div class="meal-entry"><div><b>'+esc(m.name)+'</b><small>'+bloomFmt(m.protein)+'g protein · '+bloomFmt(m.carbs)+'g carbs · '+bloomFmt(m.fats)+'g fat</small>'+(p?'<div class="portion-edit"><label>Amount <input type="number" min="1" step="1" value="'+p.grams+'" data-edit-grams="'+m.id+'"> g</label><button type="button" class="text-button" data-update-portion="'+m.id+'">Update</button></div>':'')+'</div><div class="meal-entry-actions"><strong>'+Math.round(Number(m.calories||0)).toLocaleString("en-GB")+' kcal</strong><button type="button" class="text-button" data-edit-food="'+m.id+'">Edit nutrition</button><button type="button" class="text-button delete-food-button" data-delete-food="'+m.id+'">Delete</button></div></div>'}).join("")||'<p class="empty-meal">Nothing added yet</p>')+'</div>'}).join("");
  $("diary-item-count").textContent=meals.length+" "+(meals.length===1?"food":"foods");
  const f=$("nutrition-goals-form");f.elements.namedItem("calories").value=goals.calories||"";["protein","carbs","fats"].forEach(k=>f.elements.namedItem(k).value=goals[k]||"");
  const water=Number(user.user_metadata?.bloom_water?.[date]||0);$("water-total").textContent=(water/1000).toFixed(2)+" L";$("water-progress").style.width=Math.min(100,water/2000*100)+"%";
@@ -378,7 +378,18 @@ function bind(page){
    ["calories","protein","carbs","fats"].forEach(k=>f.elements.namedItem(k).value=Number(r.data[k]||0));
    $("food-macro-edit-panel").classList.remove("hidden");$("food-macro-edit-panel").scrollIntoView({behavior:"smooth",block:"center"});return;
   }
-  const b=e.target.closest("[data-update-portion]");if(b)bloomUpdateMealPortion(b.dataset.updatePortion);
+  const b=e.target.closest("[data-update-portion]");if(b){bloomUpdateMealPortion(b.dataset.updatePortion);return;}
+  const del=e.target.closest("[data-delete-food]");
+  if(del){
+   const id=del.dataset.deleteFood;
+   if(!confirm("Delete this food from today's diary?"))return;
+   const result=await db.from("meals").delete().eq("id",id).eq("user_id",user.id);
+   if(result.error)return toast(result.error.message);
+   const saved={...(user.user_metadata?.bloom_meal_nutrition||{})};delete saved[id];
+   const meta=await db.auth.updateUser({data:{bloom_meal_nutrition:saved}});
+   if(meta.error)return toast(meta.error.message);
+   user=meta.data.user;toast("Food removed from your diary");show("nutrition");
+  }
  });
  const editor=document.createElement("article");editor.className="card food-macro-edit-panel hidden";editor.id="food-macro-edit-panel";
  editor.innerHTML='<p class="eyebrow">CHECK AGAINST THE PACKAGING</p><h2>Edit this food</h2><p>Enter the nutrition for the portion you actually ate. Values will replace the current diary entry.</p><form id="food-macro-edit-form" class="form"><input type="hidden" name="id"><label>Food name<input name="name" required></label><label>Calories (kcal)<input name="calories" type="number" min="0" step=".1" required></label><label>Protein (g)<input name="protein" type="number" min="0" step=".1"></label><label>Carbohydrates (g)<input name="carbs" type="number" min="0" step=".1"></label><label>Fat (g)<input name="fats" type="number" min="0" step=".1"></label><div class="actions"><button class="primary">Save corrected values</button><button type="button" class="secondary" id="cancel-food-edit">Cancel</button></div></form>';
