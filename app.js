@@ -150,7 +150,7 @@ $("verify-email-code").addEventListener("click",async()=>{
  if(!db)return notice("BLOOM's sign-in service isn't available. Reload the page and try again.");
  const email=$("email").value.trim(),token=$("email-code").value.trim();
  if(!email)return notice("Enter the email address you requested the code for.");
- if(!/^\\d{6}$/.test(token))return notice("Enter the 6-digit code from your email.");
+ if(!/^\d{6}$/.test(token))return notice("Enter the 6-digit code from your email.");
  const button=$("verify-email-code");button.disabled=true;button.textContent="Verifying…";
  bloomRememberLogin=$("stay-logged-in")?.checked!==false;
  notice("Verifying your email code…");
