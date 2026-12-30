@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8efec"><title>BLOOM — Your personal space</title>
-<link rel="stylesheet" href="styles.css?v=bloom-four-meals-log-flow-30dec">
+<link rel="stylesheet" href="styles.css?v=bloom-stay-logged-in-30dec">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -14,6 +14,7 @@
     <form id="auth-form">
       <label>Email<input id="email" type="email" autocomplete="email" required></label>
       <label>Password<input id="password" type="password" autocomplete="current-password" minlength="12" required></label>
+      <label class="remember-session"><input id="stay-logged-in" type="checkbox" checked> Keep me logged in on this device</label>
       <div class="actions"><button class="primary" type="submit">Sign in</button><button class="secondary" id="signup" type="button">Create account</button></div>
     </form>
     <button id="forgot-password" class="secondary forgot-password" type="button" onclick="window.bloomForgotPassword(event)">Forgot your password?</button>
